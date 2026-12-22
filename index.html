@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXPLAY - Play Beyond Limits</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090910;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292334}
+.logo{font-size:25px;font-weight:900;color:#ae8aff}
+nav a{color:#ddd;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#39205e,#090910 75%)}
+.hero h1{font-size:clamp(32px,8vw,55px);margin-bottom:14px}
+.hero span{color:#b58aff}
+.hero p{color:#aaa;line-height:1.6}
+.search{max-width:440px;margin:25px auto 0}
+.search input{width:100%;padding:15px;background:#171522;color:white;border:1px solid #493565;border-radius:10px;font-size:15px}
+main{max-width:1100px;margin:auto;padding:30px 6%}
+h2{font-size:23px;margin-bottom:20px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{background:#191722;color:#ccc;border:1px solid #393344;padding:10px 15px;border-radius:20px}
+.filters .active{background:#8955d9;color:white}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.card{background:#171621;border:1px solid #30283c;border-radius:13px;overflow:hidden}
+.art{height:115px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#392052,#171a30)}
+.card h3{font-size:16px;padding:12px 10px 5px}
+.card p{font-size:12px;color:#aaa;padding:0 10px}
+.card button{margin:12px 10px;width:calc(100% - 20px);padding:11px;background:#8752d9;color:white;border:0;border-radius:8px;font-weight:bold}
+#playbox{display:none;margin-top:30px;padding:22px;background:#171621;border:1px solid #493565;border-radius:15px;text-align:center}
+#playbox p{color:#aaa;margin:12px 0}
+#tap{padding:20px 35px;background:#8752d9;color:white;border:0;border-radius:10px;font-size:20px}
+#close{padding:10px 18px;background:#333;color:white;border:0;border-radius:8px;margin-top:15px}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;margin-top:35px}
+@media(max-width:400px){nav a{margin-left:7px;font-size:12px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 NEXPLAY</div>
+<nav><a href="#home">Home</a><a href="#games">Games</a></nav>
+</header>
+
+<section class="hero" id="home">
+<h1>PLAY BEYOND <span>LIMITS</span></h1>
+<p>Discover games. Challenge yourself. Enjoy the experience.</p>
+<div class="search">
+<input id="search" placeholder="Search games..." oninput="render()">
+</div>
+</section>
+
+<main id="games">
+<h2>Explore Games</h2>
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Action',this)">Action</button>
+<button onclick="filter('Racing',this)">Racing</button>
+<button onclick="filter('Puzzle',this)">Puzzle</button>
+</div>
+<div class="games" id="gamesList"></div>
+
+<div id="playbox">
+<h2 id="gameTitle">Tap Rush</h2>
+<p id="instructions">Tap as quickly as possible in 10 seconds!</p>
+<h2 id="score">Score: 0</h2>
+<p id="timer">Press Start to play</p>
+<button id="tap" onclick="hit()" disabled>TAP!</button>
+<br><button id="close" onclick="closeGame()">Close Game</button>
+<button id="close" onclick="startGame()">Start Game</button>
+</div>
+</main>
+
+<footer>© 2026 NEXPLAY | PLAY BEYOND LIMITS</footer>
+
+<script>
+const games=[
+{name:"Tap Rush",cat:"Action",emoji:"⚡",desc:"Test your speed"},
+{name:"Speed Racer",cat:"Racing",emoji:"🏎️",desc:"Racing adventure"},
+{name:"Brain Puzzle",cat:"Puzzle",emoji:"🧩",desc:"Test your mind"},
+{name:"Space Quest",cat:"Action",emoji:"🚀",desc:"Explore space"},
+{name:"Drift Master",cat:"Racing",emoji:"🏁",desc:"Master the track"},
+{name:"Color Match",cat:"Puzzle",emoji:"🎨",desc:"Match the colours"}
+];
+let category="All",score=0,time=10,interval;
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("gamesList").innerHTML=games.filter(g=>(category==="All"||g.cat===category)&&g.name.toLowerCase().includes(q)).map(g=>`
+<div class="card">
+<div class="art">${g.emoji}</div>
+<h3>${g.name}</h3><p>${g.desc}</p>
+<button onclick="openGame('${g.name}')">PLAY NOW →</button>
+</div>`).join("")||"<p>No games found.</p>";
+}
+function filter(c,b){
+category=c;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");render();
+}
+function openGame(name){
+document.getElementById("playbox").style.display="block";
+document.getElementById("gameTitle").textContent=name;
+document.getElementById("instructions").textContent=name==="Tap Rush"?"Tap as quickly as possible in 10 seconds!":"This game is coming soon. Try Tap Rush!";
+document.getElementById("playbox").scrollIntoView({behavior:"smooth"});
+document.getElementById("tap").disabled=name!=="Tap Rush";
+}
+function startGame(){
+clearInterval(interval);score=0;time=10;
+document.getElementById("score").textContent="Score: 0";
+document.getElementById("timer").textContent="Time: 10s";
+document.getElementById("tap").disabled=false;
+interval=setInterval(()=>{
+time--;
+document.getElementById("timer").textContent="Time: "+time+"s";
+if(time<=0){
+clearInterval(interval);
+document.getElementById("tap").disabled=true;
+document.getElementById("timer").textContent="Time's up! Final score: "+score;
+}
+},1000);
+}
+function hit(){
+if(time>0){score++;document.getElementById("score").textContent="Score: "+score;}
+}
+function closeGame(){
+clearInterval(interval);
+document.getElementById("playbox").style.display="none";
+}
+render();
+</script>
+</body>
+</html>

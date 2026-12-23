@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXPLAY - Zombie Escape</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
+header{padding:16px;background:#101222;border-bottom:1px solid #252b48}
+header a{color:#43e8ff;text-decoration:none;font-weight:bold}
+h1{margin:22px 0 8px;color:#43e8ff}p{color:#bbb;margin:8px 12px 18px}
+canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#17251e;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:14px;margin:14px}
+button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:13px 22px;font-weight:bold;font-size:16px}
+#message{min-height:24px;color:#ffcf70}
+</style>
+</head>
+<body>
+<header><a href="index.html">🎮 NEXPLAY</a></header>
+<h1>ZOMBIE ESCAPE</h1>
+<p>Dodge the zombies and survive as long as you can!</p>
+<canvas id="game" width="420" height="600"></canvas>
+<div id="message">Tap START to play. Move left and right to avoid zombies.</div>
+<div class="controls">
+<button id="left">◀ LEFT</button>
+<button id="start">START / RESTART</button>
+<button id="right">RIGHT ▶</button>
+</div>
+<p>Keyboard: ← → or A / D</p>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const msg=document.getElementById('message');
+let player, zombies, score, running, last, spawn, keys={};
+function reset(){
+ player={x:210,y:520,w:34,h:42,speed:5};
+ zombies=[];score=0;running=true;last=0;spawn=0;
+ msg.textContent='Stay alert! Avoid the zombies.';
+ requestAnimationFrame(loop);
+}
+function drawPlayer(){
+ ctx.fillStyle='#43e8ff';ctx.fillRect(player.x-player.w/2,player.y-player.h/2,player.w,player.h);
+ ctx.fillStyle='#08202a';ctx.fillRect(player.x-9,player.y-8,5,5);ctx.fillRect(player.x+4,player.y-8,5,5);
+}
+function drawZombie(z){
+ ctx.fillStyle='#a7d36b';ctx.fillRect(z.x-16,z.y-18,32,36);
+ ctx.fillStyle='#25351b';ctx.fillRect(z.x-9,z.y-7,5,5);ctx.fillRect(z.x+4,z.y-7,5,5);
+ ctx.fillStyle='#d9e8b5';ctx.fillRect(z.x-5,z.y+8,10,3);
+}
+function loop(t){
+ if(!running)return;
+ const dt=Math.min((t-last)/16||1,2);last=t;
+ ctx.clearRect(0,0,420,600);
+ ctx.strokeStyle='#304a38';ctx.lineWidth=2;
+ for(let y=0;y<600;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(420,y);ctx.stroke()}
+ if(keys.left)player.x-=player.speed*dt;
+ if(keys.right)player.x+=player.speed*dt;
+ player.x=Math.max(22,Math.min(398,player.x));
+ spawn+=dt;
+ if(spawn>48){zombies.push({x:30+Math.random()*360,y:-25,speed:2+Math.random()*1.8});spawn=0}
+ zombies.forEach(z=>z.y+=z.speed*dt);
+ zombies=zombies.filter(z=>z.y<630);
+ for(const z of zombies){
+  if(Math.abs(z.x-player.x)<29 && Math.abs(z.y-player.y)<35){
+   running=false;msg.textContent='Game over! Your score: '+score+'. Tap restart to try again.';break;
+  }
+ }
+ score+=Math.floor(dt);
+ zombies.forEach(drawZombie);drawPlayer();
+ ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText('SCORE: '+score,14,28);
+ if(running)requestAnimationFrame(loop);
+}
+function setKey(k,v){if(k==='ArrowLeft'||k==='a'||k==='A')keys.left=v;if(k==='ArrowRight'||k==='d'||k==='D')keys.right=v}
+document.addEventListener('keydown',e=>{setKey(e.key,true);if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
+document.addEventListener('keyup',e=>setKey(e.key,false));
+function hold(btn,key){btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>keys[key]=false))}
+hold(document.getElementById('left'),'left');hold(document.getElementById('right'),'right');
+document.getElementById('start').onclick=reset;
+ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('ZOMBIE ESCAPE',112,280);
+ctx.font='16px Arial';ctx.fillText('Press START to begin',130,315);
+</script>
+</body>
+</html>

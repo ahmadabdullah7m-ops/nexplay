@@ -2,79 +2,229 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football Stars - NEXPLAY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Match 3D</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
-header{padding:16px;background:#101222;border-bottom:1px solid #252b48}header a{color:#43e8ff;text-decoration:none;font-weight:bold}
-h1{color:#43e8ff;margin:22px 0 8px}p{color:#bbb;margin:8px 12px 16px}
-canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#237b42;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
-.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px}
-button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;font-size:15px;touch-action:none}
-#message{min-height:24px;color:#ffcf70}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e2148;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:8px 18px;border-radius:8px;font-weight:800;white-space:nowrap;pointer-events:none}
+  .btn{position:fixed;right:20px;width:76px;height:76px;border-radius:50%;border:0;font-weight:800;font-size:16px;touch-action:none}
+  #shoot{bottom:30px;background:#ffd23f}
+  #pass{bottom:120px;background:#fff}
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e2148cc;color:#fff;text-align:center;padding:20px}
+  #play{border:0;border-radius:8px;padding:14px 32px;font-size:18px;font-weight:800;background:#ffd23f}
 </style>
 </head>
 <body>
-<header><a href="index.html">🎮 NEXPLAY</a></header>
-<h1>FOOTBALL STARS</h1>
-<p>Kick the ball into the goal. Aim carefully and beat your score!</p>
-<canvas id="game" width="420" height="600"></canvas>
-<div id="message">Tap START, then use the arrows to aim and shoot.</div>
-<div class="controls">
-<button id="left">◀ LEFT</button><button id="up">▲ UP</button>
-<button id="right">RIGHT ▶</button><button id="shoot">⚽ SHOOT</button>
-<button id="start">START / RESTART</button>
+<div id="hud"></div>
+<button class="btn" id="pass">Pass</button>
+<button class="btn" id="shoot">Shoot</button>
+<div id="menu">
+  <h1 id="title">Football Match</h1>
+  <p>You are the blue team. Attack the far goal.<br>Drag to move. Computer: arrows, Space = shoot, X = pass.</p>
+  <button id="play">Kick off</button>
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const c=document.getElementById('game'),x=c.getContext('2d'),msg=document.getElementById('message');
-let ball,aim,score,shots,active,keeper,move={};
-function reset(){ball={x:210,y:475,r:12,vx:0,vy:0};aim=0;score=0;shots=0;active=true;keeper={x:210,dir:1};msg.textContent='Aim with LEFT / RIGHT, then SHOOT!';draw()}
-function draw(){
- x.clearRect(0,0,420,600);
- x.fillStyle='#238347';x.fillRect(0,0,420,600);
- x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(18,18,384,564);
- x.beginPath();x.moveTo(18,300);x.lineTo(402,300);x.stroke();
- x.beginPath();x.arc(210,300,55,0,Math.PI*2);x.stroke();
- // goal
- x.fillStyle='#e9f5ff';x.fillRect(130,18,160,12);x.fillRect(130,18,8,55);x.fillRect(282,18,8,55);
- x.strokeStyle='#d9e8f5';x.lineWidth=1;
- for(let i=0;i<=8;i++){x.beginPath();x.moveTo(130+i*20,18);x.lineTo(130+i*20,70);x.stroke()}
- for(let j=0;j<=3;j++){x.beginPath();x.moveTo(130,18+j*17);x.lineTo(290,18+j*17);x.stroke()}
- // goalkeeper
- x.fillStyle='#ffcf59';x.fillRect(keeper.x-25,65,50,20);
- x.fillStyle='#fff';x.font='bold 18px Arial';x.fillText('GOAL: '+score,15,570);x.fillText('SHOTS: '+shots,310,570);
- // aim guide
- if(active && ball.y>100){x.strokeStyle='#ffffff88';x.setLineDash([6,6]);x.beginPath();x.moveTo(ball.x,ball.y);x.lineTo(ball.x+Math.sin(aim)*130,ball.y-180);x.stroke();x.setLineDash([])}
- // ball
- x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.r,0,Math.PI*2);x.fill();
- x.fillStyle='#222';x.beginPath();x.arc(ball.x,ball.y,4,0,Math.PI*2);x.fill();
+const $ = id => document.getElementById(id);
+const V = (x=0,z=0) => new THREE.Vector3(x,0,z);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e2148);
+const camera = new THREE.PerspectiveCamera(55,1,0.1,200);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect = innerWidth/innerHeight;
+  camera.fov = camera.aspect < 1 ? 72 : 50;
+  camera.updateProjectionMatrix();
 }
-function tick(){
- if(!active)return;
- keeper.x+=keeper.dir*1.6;if(keeper.x>270||keeper.x<150)keeper.dir*=-1;
- if(ball.vx||ball.vy){
-  ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.985;ball.vy*=.985;
-  if(ball.y<85){
-   if(ball.x>130&&ball.x<290&&Math.abs(ball.x-keeper.x)>27){score++;msg.textContent='GOAL! Great shot!';}
-   else msg.textContent='Missed! Try another shot.';
-   ball={x:210,y:475,r:12,vx:0,vy:0};
-  }
-  if(ball.x<12||ball.x>408){ball={x:210,y:475,r:12,vx:0,vy:0};msg.textContent='Out of bounds. Try again.'}
- }
- draw();requestAnimationFrame(tick);
+addEventListener('resize',resize); resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x335533,0.85));
+const sun = new THREE.DirectionalLight(0xffffff,0.6);
+sun.position.set(8,20,10); sun.castShadow = true;
+Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});
+scene.add(sun);
+
+function add(geo,color,x,y,z,parent=scene){
+  const m = new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z); parent.add(m); return m;
 }
-function start(){reset();requestAnimationFrame(tick)}
-document.getElementById('start').onclick=start;
-document.getElementById('left').onclick=()=>{if(active)aim=Math.max(-.65,aim-.12);draw()};
-document.getElementById('right').onclick=()=>{if(active)aim=Math.min(.65,aim+.12);draw()};
-document.getElementById('up').onclick=()=>{if(active)aim=0;draw()};
-document.getElementById('shoot').onclick=()=>{if(active&&ball.vx===0&&ball.vy===0){shots++;ball.vx=Math.sin(aim)*5;ball.vy=-8;msg.textContent='Shot taken!';draw()}};
-document.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft'||e.key==='a')document.getElementById('left').click();
- if(e.key==='ArrowRight'||e.key==='d')document.getElementById('right').click();
- if(e.key==='ArrowUp'||e.key===' ')document.getElementById('shoot').click();
+const box = (w,h,d,c,x,y,z,p) => add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+
+// pitch, lines, goals, stands
+for(let i=0;i<10;i++) box(24,0.1,4, i%2?0x2f8f3a:0x38a345, 0,-0.05,-18+i*4).receiveShadow = true;
+[-20,0,20].forEach(z => box(24,0.02,0.12,0xffffff,0,0.01,z));
+[-12,12].forEach(x => box(0.12,0.02,40,0xffffff,x,0.01,0));
+const ring = add(new THREE.RingGeometry(2.9,3.05,48),0xffffff,0,0.02,0);
+ring.rotation.x = -Math.PI/2;
+[-20,20].forEach(z => {
+  [-3.5,3.5].forEach(x => box(0.2,2.4,0.2,0xffffff,x,1.2,z));
+  box(7.2,0.2,0.2,0xffffff,0,2.4,z);
 });
-reset();active=false;msg.textContent='Tap START to begin your football challenge.';
+[-15,15].forEach(x => {
+  for(let r=0;r<3;r++) box(1.6,0.8+r,40,0x39446b, x+Math.sign(x)*r*1.6,(0.8+r)/2,0);
+});
+
+// players
+function makePlayer(team,hx,hz,keeper){
+  const g = new THREE.Group();
+  const shirt = keeper ? (team?0xff8c1a:0x22d3c5) : (team?0xd7263d:0x1e6bff);
+  box(0.65,0.7,0.35,shirt,0,1.05,0,g);
+  add(new THREE.SphereGeometry(0.25,14,14),0xd9a066,0,1.65,0,g);
+  const legs = [-0.18,0.18].map(x => box(0.2,0.7,0.22,0x111122,x,0.4,0,g));
+  g.children.forEach(m => m.castShadow = true);
+  scene.add(g);
+  return {g,legs,team,keeper,home:V(hx,hz),cool:0};
+}
+const players = [];
+[0,1].forEach(team => {
+  const s = team ? -1 : 1;
+  [[0,19,true],[-6,9],[6,9],[0,3]].forEach(([x,z,k]) => players.push(makePlayer(team,x,z*s,k)));
+});
+const marker = add(new THREE.ConeGeometry(0.25,0.45,8),0xffd23f,0,2.4,0);
+marker.rotation.x = Math.PI;
+const ball = add(new THREE.IcosahedronGeometry(0.28,1),0xffffff,0,0.28,0);
+ball.material.flatShading = true; ball.castShadow = true;
+const vel = V();
+
+let owner, me, goals, time, running = false, pause = 0, msg = '';
+const dist = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
+
+function kickoff(){
+  players.forEach(p => { p.g.position.copy(p.home); p.cool = 0; });
+  ball.position.set(0,0.28,0); vel.set(0,0,0); owner = null;
+}
+function kick(p,tx,tz,power){
+  vel.set(tx-ball.position.x,0,tz-ball.position.z).setLength(power);
+  owner = null; p.cool = 0.5;
+}
+function shoot(){
+  if(running && owner === me) kick(me, (Math.random()-0.5)*6 + me.g.position.x*-0.1, -21, 26);
+}
+function pass(){
+  if(!running || owner !== me) return;
+  // prefer the teammate furthest forward
+  const mate = players.filter(p => !p.team && !p.keeper && p !== me)
+    .sort((a,b) => a.g.position.z - b.g.position.z)[0];
+  kick(me, mate.g.position.x, mate.g.position.z - 1, 18);
+}
+
+const keys = {}, stick = V();
+let from = null;
+addEventListener('keydown',e => {
+  keys[e.key] = true;
+  if(e.code === 'Space') shoot();
+  if(e.key === 'x' || e.key === 'X') pass();
+});
+addEventListener('keyup',e => keys[e.key] = false);
+const el = renderer.domElement;
+el.addEventListener('pointerdown',e => { from = {x:e.clientX,y:e.clientY,id:e.pointerId}; });
+el.addEventListener('pointermove',e => {
+  if(from && e.pointerId === from.id) stick.set((e.clientX-from.x)/40,0,(e.clientY-from.y)/40);
+});
+['pointerup','pointercancel'].forEach(n => el.addEventListener(n,e => {
+  if(from && e.pointerId === from.id){ from = null; stick.set(0,0,0); }
+}));
+$('shoot').onpointerdown = shoot;
+$('pass').onpointerdown = pass;
+$('play').onclick = () => {
+  goals = [0,0]; time = 120; pause = 0; msg = ''; kickoff(); running = true;
+  $('menu').style.display = 'none'; $('play').blur();
+};
+
+function move(p,dir,speed,dt){
+  const len = dir.length();
+  if(len < 0.1) return p.legs.forEach(l => l.rotation.x = 0);
+  if(len > 1) dir.divideScalar(len);
+  const pos = p.g.position;
+  pos.addScaledVector(dir,speed*dt);
+  pos.x = THREE.MathUtils.clamp(pos.x,-12,12);
+  pos.z = THREE.MathUtils.clamp(pos.z,-20,20);
+  p.g.rotation.y = Math.atan2(dir.x,dir.z);
+  p.legs.forEach((l,i) => l.rotation.x = Math.sin(performance.now()/80 + i*Math.PI)*0.6);
+}
+const toward = (p,x,z) => V(x-p.g.position.x, z-p.g.position.z);
+
+function update(dt){
+  time -= dt;
+  const b = ball.position;
+  const near = team => players.filter(p => p.team === team && !p.keeper)
+    .sort((a,c) => dist(a.g.position,b) - dist(c.g.position,b))[0];
+  me = owner && !owner.team && !owner.keeper ? owner : near(0);
+  const chaser = near(1);
+
+  players.forEach(p => {
+    p.cool -= dt;
+    const pos = p.g.position, s = p.team ? -1 : 1;
+    if(p === me){
+      const d = V((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), (keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
+      move(p, d.lengthSq() ? d : stick.clone(), 7.5, dt);
+    } else if(p.keeper){
+      move(p, toward(p, THREE.MathUtils.clamp(b.x,-3,3), p.home.z), 4.5, dt);
+      if(owner === p && p.cool < 0) kick(p, (Math.random()-0.5)*16, 0, 20);
+    } else if(owner === p){
+      move(p, toward(p, 0, -20*s), 5.2, dt);
+      if(Math.abs(pos.z + 20*s) < 10) kick(p, (Math.random()-0.5)*7, -21*s, 22);
+    } else if(p === chaser){
+      move(p, toward(p,b.x,b.z), 5.6, dt);
+    } else {
+      move(p, toward(p, p.home.x + b.x*0.2, p.home.z*0.4 + b.z*0.7 - (owner && owner.team === p.team ? 5*s : 0)), 5, dt);
+    }
+    // take or steal the ball
+    const reach = p.keeper ? 1.3 : 0.9;
+    if(p !== owner && p.cool < 0 && dist(pos,b) < reach){
+      if(owner) owner.cool = 0.8;
+      owner = p; p.cool = p.keeper ? 0.8 : 0.3;
+    }
+  });
+
+  if(owner){
+    const a = owner.g.rotation.y, o = owner.g.position;
+    b.set(o.x + Math.sin(a)*0.6, 0.28, o.z + Math.cos(a)*0.6);
+  } else {
+    b.addScaledVector(vel,dt);
+    vel.multiplyScalar(Math.pow(0.45,dt));
+    ball.rotation.x += vel.z*dt*3; ball.rotation.z -= vel.x*dt*3;
+    if(Math.abs(b.x) > 12){ vel.x *= -0.7; b.x = Math.sign(b.x)*12; }
+  }
+  if(Math.abs(b.z) > 20){
+    if(Math.abs(b.x) < 3.4){
+      const team = b.z < 0 ? 0 : 1;
+      goals[team]++; msg = team ? 'Red scores!' : 'GOAL!'; pause = 1.8;
+    } else {
+      b.z = Math.sign(b.z)*20; vel.z *= -0.6; owner = null;
+    }
+  }
+  if(time <= 0){
+    running = false;
+    $('title').textContent = goals[0] > goals[1] ? 'You win!' : goals[0] < goals[1] ? 'Red wins' : 'Draw';
+    $('play').textContent = 'Play again';
+    $('menu').style.display = 'flex';
+  }
+}
+
+const clock = new THREE.Clock();
+function loop(){
+  const dt = Math.min(clock.getDelta(),0.05);
+  if(running){
+    if(pause > 0){
+      pause -= dt;
+      if(pause <= 0){ msg = ''; kickoff(); }
+    } else update(dt);
+    const t = Math.max(0,Math.ceil(time));
+    $('hud').textContent = msg || `Blue ${goals[0]} - ${goals[1]} Red   ${t/60|0}:${String(t%60).padStart(2,'0')}`;
+    if(me){ marker.position.x = me.g.position.x; marker.position.z = me.g.position.z; }
+  }
+  camera.position.set(ball.position.x*0.4, 13, ball.position.z + 14);
+  camera.lookAt(ball.position.x*0.4, 0, ball.position.z - 2);
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+kickoff(); loop();
 </script>
 </body>
 </html>

@@ -6,295 +6,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXPLAY - Play Beyond Limits</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#090910;color:white;font-family:Arial,sans-serif}
-header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292334}
-.logo{font-size:25px;font-weight:900;color:#ae8aff}
-nav a{color:#ddd;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#39205e,#090910 75%)}
-.hero h1{font-size:clamp(32px,8vw,55px);margin-bottom:14px}
-.hero span{color:#b58aff}
-.hero p{color:#aaa;line-height:1.6;margin-top:10px}
-.search{max-width:440px;margin:25px auto 0}
-.search input{width:100%;padding:15px;background:#171522;color:white;border:1px solid #493565;border-radius:10px;font-size:15px}
-main{max-width:1100px;margin:auto;padding:30px 6%}
-h2{font-size:23px;margin-bottom:20px}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
-button{cursor:pointer}
-.filters button{background:#191722;color:#ccc;border:1px solid #393344;padding:10px 15px;border-radius:20px}
-.filters .active{background:#8955d9;color:white}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
-.card{background:#171621;border:1px solid #30283c;border-radius:13px;overflow:hidden}
-.art{height:115px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#392052,#171a30)}
-.card h3{font-size:16px;padding:12px 10px 5px}
-.card p{font-size:12px;color:#aaa;padding:0 10px}
-.playbtn,.action{margin:12px 10px;width:calc(100% - 20px);padding:11px;background:#8752d9;color:white;border:0;border-radius:8px;font-weight:bold}
-#playbox{display:none;margin-top:30px;padding:22px;background:#171621;border:1px solid #493565;border-radius:15px;text-align:center}
-#playbox p{color:#aaa;margin:12px 0}
-#gameContent{margin:20px auto;max-width:500px}
-.gamebutton{padding:13px 18px;background:#8752d9;color:white;border:0;border-radius:9px;margin:5px;font-size:16px}
-#close{padding:10px 18px;background:#333;color:white;border:0;border-radius:8px;margin-top:15px}
-#score,#timer{margin:12px}
-.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:15px auto}
-.gamegrid button{height:75px;background:#302344;border:1px solid #68499a;border-radius:10px;color:white;font-size:28px}
-.track{background:#252334;padding:12px;border-radius:12px;max-width:300px;margin:auto}
-.lanes{display:flex;justify-content:space-around;gap:8px}
-.lane{width:31%;height:120px;background:#11121c;border:1px dashed #777;display:flex;align-items:center;justify-content:center;font-size:30px}
-.controls{margin:12px}
-footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;margin-top:35px}
-@media(max-width:400px){nav a{margin-left:7px;font-size:12px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080914;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#101126;border-bottom:1px solid #272744}
+.logo{font-size:25px;font-weight:900;color:#43e8ff;letter-spacing:2px}
+.logo span{color:white}
+nav a{color:#ccc;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{text-align:center;padding:65px 20px 45px;background:radial-gradient(ellipse at top,#25245b,#080914 70%)}
+.hero h1{font-size:clamp(36px,8vw,60px);margin-bottom:14px}
+.hero h1 span{color:#43e8ff}
+.hero p{color:#aaa;font-size:16px;line-height:1.6}
+.search{margin:28px auto 0;max-width:480px}
+.search input{width:100%;padding:15px 20px;border-radius:12px;border:1px solid #39395e;background:#15162b;color:white;font-size:15px;outline:none}
+.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:25px 15px}
+.categories button{padding:10px 18px;border-radius:30px;border:1px solid #343450;background:#15162b;color:#ddd;cursor:pointer}
+.categories button.active,.categories button:hover{background:#43e8ff;color:#080914;border-color:#43e8ff}
+.section{padding:15px 6% 60px}
+.section h2{font-size:25px;margin-bottom:25px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:#141528;border:1px solid #292a46;border-radius:17px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:#43e8ff;box-shadow:0 10px 35px #43e8ff16}
+.cover{height:145px;display:flex;justify-content:center;align-items:center;font-size:65px;background:linear-gradient(135deg,#202c56,#321d50)}
+.card:nth-child(2) .cover{background:linear-gradient(135deg,#39244f,#172e4b)}
+.card:nth-child(3) .cover{background:linear-gradient(135deg,#234c42,#18263e)}
+.card:nth-child(4) .cover{background:linear-gradient(135deg,#17445b,#27214d)}
+.card:nth-child(5) .cover{background:linear-gradient(135deg,#152c59,#4b2255)}
+.card:nth-child(6) .cover{background:linear-gradient(135deg,#4b293e,#202a52)}
+.info{padding:18px}
+.info h3{font-size:19px;margin-bottom:8px}
+.info p{font-size:13px;color:#aaa;min-height:34px;line-height:1.5}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.status{font-size:11px;color:#43e8ff;font-weight:bold;letter-spacing:1px}
+.play{padding:10px 20px;border-radius:9px;background:#43e8ff;color:#07101a;text-decoration:none;font-size:13px;font-weight:900;border:0;cursor:pointer}
+.play:hover{background:white}
+.coming{background:#303047;color:#bbb;cursor:not-allowed}
+footer{text-align:center;padding:25px;background:#101126;color:#777;font-size:13px}
+.hidden{display:none}
+@media(max-width:500px){header{padding:17px 5%}.logo{font-size:20px}nav a{margin-left:10px;font-size:12px}.section{padding-left:5%;padding-right:5%}}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">🎮 NEXPLAY</div>
-<nav><a href="#home">Home</a><a href="#games">Games</a></nav>
+ <div class="logo">🎮 NEX<span>PLAY</span></div>
+ <nav><a href="#">Home</a><a href="#games">Games</a></nav>
 </header>
 
-<section class="hero" id="home">
-<h1>PLAY BEYOND <span>LIMITS</span></h1>
-<p>Discover games. Challenge yourself. Enjoy the experience.</p>
-<div class="search">
-<input id="search" placeholder="Search games..." oninput="render()">
-</div>
+<section class="hero">
+ <h1>PLAY <span>BEYOND</span> LIMITS</h1>
+ <p>Discover exciting games. Challenge yourself.<br>Enter the world of NEXPLAY.</p>
+ <div class="search">
+  <input type="text" id="search" placeholder="Search your favourite game..." oninput="filterGames()">
+ </div>
 </section>
 
-<main id="games">
-<h2>Explore Games</h2>
-<div class="filters">
-<button class="active" onclick="filter('All',this)">All</button>
-<button onclick="filter('Action',this)">Action</button>
-<button onclick="filter('Racing',this)">Racing</button>
-<button onclick="filter('Puzzle',this)">Puzzle</button>
+<div class="categories">
+ <button class="active" onclick="setCategory('all',this)">All Games</button>
+ <button onclick="setCategory('racing',this)">Racing</button>
+ <button onclick="setCategory('action',this)">Action</button>
+ <button onclick="setCategory('sports',this)">Sports</button>
+ <button onclick="setCategory('arcade',this)">Arcade</button>
 </div>
-<div class="games" id="gamesList"></div>
 
-<div id="playbox">
-<h2 id="gameTitle"></h2>
-<p id="instructions"></p>
-<h2 id="score"></h2>
-<p id="timer"></p>
-<div id="gameContent"></div>
-<button id="close" onclick="closeGame()">← Back to Games</button>
-</div>
-</main>
+<section class="section" id="games">
+ <h2>Explore Games</h2>
+ <div class="games" id="gameList">
 
-<footer>© 2026 NEXPLAY | PLAY BEYOND LIMITS</footer>
+  <div class="card" data-name="street racing" data-category="racing">
+   <div class="cover">🏎️</div>
+   <div class="info">
+    <h3>Street Racing</h3>
+    <p>Race through traffic and beat your high score.</p>
+    <div class="bottom">
+     <span class="status">AVAILABLE</span>
+     <a class="play" href="street-racing.html">PLAY NOW</a>
+    </div>
+   </div>
+  </div>
+
+  <div class="card" data-name="moto rider" data-category="racing">
+   <div class="cover">🏍️</div>
+   <div class="info">
+    <h3>Moto Rider</h3>
+    <p>Experience exciting motorcycle racing.</p>
+    <div class="bottom">
+     <span class="status">COMING SOON</span>
+     <button class="play coming" disabled>SOON</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="card" data-name="zombie survival" data-category="action">
+   <div class="cover">🧟</div>
+   <div class="info">
+    <h3>Zombie Survival</h3>
+    <p>Enter a survival adventure and test your skills.</p>
+    <div class="bottom">
+     <span class="status">COMING SOON</span>
+     <button class="play coming" disabled>SOON</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="card" data-name="football stars" data-category="sports">
+   <div class="cover">⚽</div>
+   <div class="info">
+    <h3>Football Stars</h3>
+    <p>Take your shot and become a football champion.</p>
+    <div class="bottom">
+     <span class="status">COMING SOON</span>
+     <button class="play coming" disabled>SOON</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="card" data-name="space shooter" data-category="action">
+   <div class="cover">🚀</div>
+   <div class="info">
+    <h3>Space Shooter</h3>
+    <p>Explore space in an exciting arcade adventure.</p>
+    <div class="bottom">
+     <span class="status">COMING SOON</span>
+     <button class="play coming" disabled>SOON</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="card" data-name="subway runner" data-category="arcade">
+   <div class="cover">🏃</div>
+   <div class="info">
+    <h3>Subway Runner</h3>
+    <p>Run, dodge obstacles and beat your best score.</p>
+    <div class="bottom">
+     <span class="status">COMING SOON</span>
+     <button class="play coming" disabled>SOON</button>
+    </div>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<footer>
+ <p>© 2026 NEXPLAY. All Rights Reserved.</p>
+ <p style="margin-top:8px">Play Beyond Limits 🎮</p>
+</footer>
 
 <script>
-const games=[
-{name:"Tap Rush",cat:"Action",emoji:"⚡",desc:"Test your speed"},
-{name:"Speed Racer",cat:"Racing",emoji:"🏎️",desc:"Avoid the traffic"},
-{name:"Brain Puzzle",cat:"Puzzle",emoji:"🧠",desc:"Solve math challenges"},
-{name:"Space Quest",cat:"Action",emoji:"🚀",desc:"Catch the aliens"},
-{name:"Drift Master",cat:"Racing",emoji:"🏁",desc:"Collect coins and dodge cones"},
-{name:"Color Match",cat:"Puzzle",emoji:"🎨",desc:"Match the correct colour"}
-];
+let selectedCategory="all";
 
-let category="All",score=0,time=0,interval=null,currentGame="";
-let lane=1,hazard=0,wordColor="",colorOptions=[];
-
-function render(){
-const q=document.getElementById("search").value.toLowerCase();
-document.getElementById("gamesList").innerHTML=games
-.filter(g=>(category==="All"||g.cat===category)&&g.name.toLowerCase().includes(q))
-.map(g=>`<div class="card">
-<div class="art">${g.emoji}</div>
-<h3>${g.name}</h3><p>${g.desc}</p>
-<button class="playbtn" onclick="openGame('${g.name}')">PLAY NOW →</button>
-</div>`).join("")||"<p>No games found.</p>";
+function filterGames(){
+ const query=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".card").forEach(card=>{
+  const name=card.dataset.name;
+  const category=card.dataset.category;
+  const matchesName=name.includes(query);
+  const matchesCategory=selectedCategory==="all"||category===selectedCategory;
+  card.classList.toggle("hidden",!(matchesName&&matchesCategory));
+ });
 }
 
-function filter(c,b){
-category=c;
-document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
-render();
+function setCategory(category,button){
+ selectedCategory=category;
+ document.querySelectorAll(".categories button").forEach(btn=>btn.classList.remove("active"));
+ button.classList.add("active");
+ filterGames();
 }
-
-function openGame(name){
-clearInterval(interval);
-currentGame=name;
-document.getElementById("gamesList").style.display="none";
-document.querySelector(".filters").style.display="none";
-document.querySelector("main>h2").style.display="none";
-document.getElementById("playbox").style.display="block";
-document.getElementById("gameTitle").textContent=name;
-document.getElementById("score").textContent="";
-document.getElementById("timer").textContent="";
-const c=document.getElementById("gameContent");
-c.innerHTML="";
-if(name==="Tap Rush")tapGame(c);
-if(name==="Speed Racer")driveGame(c,false);
-if(name==="Drift Master")driveGame(c,true);
-if(name==="Brain Puzzle")brainGame(c);
-if(name==="Space Quest")spaceGame(c);
-if(name==="Color Match")colorGame(c);
-document.getElementById("playbox").scrollIntoView({behavior:"smooth"});
-}
-
-function closeGame(){
-clearInterval(interval);
-document.getElementById("playbox").style.display="none";
-document.getElementById("gamesList").style.display="grid";
-document.querySelector(".filters").style.display="flex";
-document.querySelector("main>h2").style.display="block";
-}
-
-function setScore(v){
-document.getElementById("score").textContent="Score: "+v;
-}
-function setTime(v){
-document.getElementById("timer").textContent="Time: "+v+"s";
-}
-function endGame(message){
-clearInterval(interval);
-document.getElementById("instructions").textContent=message;
-}
-
-function tapGame(c){
-score=0;time=10;
-document.getElementById("instructions").textContent="Tap the button as many times as possible!";
-c.innerHTML='<button class="gamebutton" id="tapButton" onclick="tapHit()" disabled>TAP!</button><p>Press Start to begin.</p><button class="gamebutton" onclick="startTap()">START GAME</button>';
-setScore(0);setTime(10);
-document.getElementById("tapButton").disabled=true;
-}
-function startTap(){
-clearInterval(interval);score=0;time=10;
-setScore(0);setTime(time);
-document.getElementById("tapButton").disabled=false;
-interval=setInterval(()=>{
-time--;setTime(time);
-if(time<=0){
-document.getElementById("tapButton").disabled=true;
-endGame("Time is up! Your final score is "+score);
-}
-},1000);
-}
-function tapHit(){
-if(time>0){score++;setScore(score);}
-}
-
-function driveGame(c,drift){
-score=0;lane=1;hazard=-1;time=30;
-document.getElementById("instructions").textContent=drift?
-"Collect ⭐ coins and avoid 🚧 cones. Use the buttons!":
-"Move your car and avoid other vehicles!";
-c.innerHTML=`
-<div class="track"><div class="lanes">
-<div class="lane" id="lane0"> </div>
-<div class="lane" id="lane1">🚗</div>
-<div class="lane" id="lane2"> </div>
-</div></div>
-<div class="controls">
-<button class="gamebutton" onclick="moveCar(-1)">⬅ LEFT</button>
-<button class="gamebutton" onclick="moveCar(1)">RIGHT ➡</button>
-</div>
-<button class="gamebutton" onclick="startDrive()">START GAME</button>`;
-setScore(0);setTime(30);drawDrive();
-}
-function drawDrive(){
-for(let i=0;i<3;i++)document.getElementById("lane"+i).textContent=i===lane?(currentGame==="Drift Master"?"🏎️":"🚗"):(i===hazard?(currentGame==="Drift Master"?"🚧":"🚙"):"");
-}
-function moveCar(n){
-if(!interval)return;
-lane=Math.max(0,Math.min(2,lane+n));
-drawDrive();
-}
-function startDrive(){
-clearInterval(interval);score=0;time=30;lane=1;hazard=-1;
-setScore(0);setTime(30);drawDrive();
-interval=setInterval(()=>{
-time--;setTime(time);
-hazard=Math.floor(Math.random()*3);
-if(hazard===lane){
-endGame("Crash! Final score: "+score);
-return;
-}
-score+=10;setScore(score);drawDrive();
-if(time<=0)endGame("You finished the race! Final score: "+score);
-},750);
-}
-document.addEventListener("keydown",e=>{
-if(!interval)return;
-if(e.key==="ArrowLeft")moveCar(-1);
-if(e.key==="ArrowRight")moveCar(1);
-});
-
-function brainGame(c){
-document.getElementById("instructions").textContent="Choose the correct answer!";
-c.innerHTML='<h2 id="question"></h2><div id="answers"></div><p id="feedback"></p><button class="gamebutton" onclick="nextQuestion()">NEXT QUESTION</button>';
-nextQuestion();
-}
-function nextQuestion(){
-let a=Math.floor(Math.random()*12)+1;
-let b=Math.floor(Math.random()*12)+1;
-let answer=a+b;
-document.getElementById("question").textContent=a+" + "+b+" = ?";
-let choices=[answer,answer+2,Math.max(0,answer-3)].sort(()=>Math.random()-.5);
-document.getElementById("answers").innerHTML=choices.map(v=>`<button class="gamebutton" onclick="checkAnswer(${v},${answer})">${v}</button>`).join("");
-document.getElementById("feedback").textContent="";
-}
-function checkAnswer(v,answer){
-if(v===answer){score++;setScore(score);document.getElementById("feedback").textContent="Correct! Well done!";}
-else document.getElementById("feedback").textContent="Not quite! The answer was "+answer+".";
-}
-
-function spaceGame(c){
-score=0;time=15;
-document.getElementById("instructions").textContent="Tap the 🚀 as many times as you can in 15 seconds!";
-c.innerHTML='<div class="gamegrid" id="spaceGrid"></div><button class="gamebutton" onclick="startSpace()">START GAME</button>';
-setScore(0);setTime(15);drawSpace();
-}
-function drawSpace(){
-let box=document.getElementById("spaceGrid");
-if(!box)return;
-let target=Math.floor(Math.random()*9);
-box.innerHTML=Array.from({length:9},(_,i)=>`<button onclick="spaceHit(${i},${target})">${i===target?"🚀":"·"}</button>`).join("");
-}
-function spaceHit(i,target){
-if(!interval||time<=0)return;
-if(i===target){score++;setScore(score);drawSpace();}
-}
-function startSpace(){
-clearInterval(interval);score=0;time=15;
-setScore(0);setTime(time);drawSpace();
-interval=setInterval(()=>{
-time--;setTime(time);
-if(time<=0)endGame("Mission complete! Final score: "+score);
-},1000);
-}
-
-const colors=[
-{name:"RED",value:"#ff3333"},
-{name:"BLUE",value:"#3399ff"},
-{name:"GREEN",value:"#33cc77"},
-{name:"YELLOW",value:"#ffcc33"}
-];
-function colorGame(c){
-score=0;
-document.getElementById("instructions").textContent="Tap the button matching the INK colour, not the word!";
-c.innerHTML='<h2 id="colorWord"></h2><div id="colorButtons"></div><button class="gamebutton" onclick="nextColor()">START / NEXT</button>';
-setScore(0);nextColor();
-}
-function nextColor(){
-wordColor=colors[Math.floor(Math.random()*4)];
-let ink=colors[Math.floor(Math.random()*4)];
-document.getElementById("colorWord").textContent=wordColor.name;
-document.getElementById("colorWord").style.color=ink.value;
-colorOptions=colors.slice();
-document.getElementById("colorButtons").innerHTML=colorOptions.map(v=>`<button class="gamebutton" onclick="chooseColor('${v.value}','${ink.value}')">${v.name}</button>`).join("");
-}
-function chooseColor(choice,correct){
-if(choice===correct){score++;setScore(score);document.getElementById("instructions").textContent="Correct! Try another one.";}
-else document.getElementById("instructions").textContent="Wrong! Look at the colour of the letters.";
-nextColor();
-}
-render();
 </script>
 </body>
 </html>
+
 
 
 

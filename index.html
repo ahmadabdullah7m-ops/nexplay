@@ -5,176 +5,404 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXPLAY - Play Beyond Limits</title>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#080914;color:white;font-family:Arial,sans-serif}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#101126;border-bottom:1px solid #272744}
-.logo{font-size:25px;font-weight:900;color:#43e8ff;letter-spacing:2px}
-.logo span{color:white}
-nav a{color:#ccc;text-decoration:none;margin-left:20px;font-size:14px}
-.hero{text-align:center;padding:65px 20px 45px;background:radial-gradient(ellipse at top,#25245b,#080914 70%)}
-.hero h1{font-size:clamp(36px,8vw,60px);margin-bottom:14px}
-.hero h1 span{color:#43e8ff}
-.hero p{color:#aaa;font-size:16px;line-height:1.6}
-.search{margin:28px auto 0;max-width:480px}
-.search input{width:100%;padding:15px 20px;border-radius:12px;border:1px solid #39395e;background:#15162b;color:white;font-size:15px;outline:none}
-.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:25px 15px}
-.categories button{padding:10px 18px;border-radius:30px;border:1px solid #343450;background:#15162b;color:#ddd;cursor:pointer}
-.categories button.active,.categories button:hover{background:#43e8ff;color:#080914;border-color:#43e8ff}
-.section{padding:15px 6% 60px}
-.section h2{font-size:25px;margin-bottom:25px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.card{background:#141528;border:1px solid #292a46;border-radius:17px;overflow:hidden;transition:.25s}
-.card:hover{transform:translateY(-5px);border-color:#43e8ff;box-shadow:0 10px 35px #43e8ff16}
-.cover{height:145px;display:flex;justify-content:center;align-items:center;font-size:65px;background:linear-gradient(135deg,#202c56,#321d50)}
-.card:nth-child(2) .cover{background:linear-gradient(135deg,#39244f,#172e4b)}
-.card:nth-child(3) .cover{background:linear-gradient(135deg,#234c42,#18263e)}
-.card:nth-child(4) .cover{background:linear-gradient(135deg,#17445b,#27214d)}
-.card:nth-child(5) .cover{background:linear-gradient(135deg,#152c59,#4b2255)}
-.card:nth-child(6) .cover{background:linear-gradient(135deg,#4b293e,#202a52)}
-.info{padding:18px}
-.info h3{font-size:19px;margin-bottom:8px}
-.info p{font-size:13px;color:#aaa;min-height:34px;line-height:1.5}
-.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
-.status{font-size:11px;color:#43e8ff;font-weight:bold;letter-spacing:1px}
-.play{padding:10px 20px;border-radius:9px;background:#43e8ff;color:#07101a;text-decoration:none;font-size:13px;font-weight:900;border:0;cursor:pointer}
-.play:hover{background:white}
-.coming{background:#303047;color:#bbb;cursor:not-allowed}
-footer{text-align:center;padding:25px;background:#101126;color:#777;font-size:13px}
-.hidden{display:none}
-@media(max-width:500px){header{padding:17px 5%}.logo{font-size:20px}nav a{margin-left:10px;font-size:12px}.section{padding-left:5%;padding-right:5%}}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080914;
+  color: white;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 7%;
+  background: #101222;
+  border-bottom: 1px solid #242842;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+  color: #43e8ff;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: white;
+}
+
+nav a {
+  color: #ddd;
+  text-decoration: none;
+  margin-left: 22px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: #43e8ff;
+}
+
+.hero {
+  text-align: center;
+  padding: 75px 20px 45px;
+  background: radial-gradient(circle, #20254a, #080914 70%);
+}
+
+.hero h1 {
+  font-size: 46px;
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #43e8ff;
+}
+
+.hero p {
+  color: #aaa;
+  font-size: 16px;
+  margin-bottom: 28px;
+}
+
+.search-box {
+  max-width: 480px;
+  margin: auto;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 30px;
+  border: 1px solid #343b60;
+  outline: none;
+  background: #15192c;
+  color: white;
+  font-size: 15px;
+}
+
+.categories {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 30px 15px;
+}
+
+.category {
+  border: 1px solid #343b60;
+  background: #15192c;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.category:hover,
+.category.active {
+  background: #43e8ff;
+  color: #080914;
+  border-color: #43e8ff;
+}
+
+.section {
+  padding: 20px 7% 70px;
+}
+
+.section-title {
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+.section-title span {
+  color: #43e8ff;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: #15192c;
+  border: 1px solid #252b48;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-7px);
+  border-color: #43e8ff;
+  box-shadow: 0 10px 30px #0008;
+}
+
+.cover {
+  height: 155px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 75px;
+  background: linear-gradient(135deg, #20294d, #111528);
+}
+
+.info {
+  padding: 18px;
+}
+
+.info h3 {
+  font-size: 20px;
+  margin-bottom: 9px;
+}
+
+.info p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 40px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  gap: 8px;
+}
+
+.status {
+  color: #43e8ff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.status.soon {
+  color: #ffbd59;
+}
+
+.play {
+  text-decoration: none;
+  background: #43e8ff;
+  color: #080914;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: white;
+}
+
+.play.coming {
+  background: #34384d;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #101222;
+  border-top: 1px solid #242842;
+  color: #888;
+  font-size: 13px;
+}
+
+@media(max-width: 600px) {
+  header {
+    padding: 18px 5%;
+  }
+
+  nav a {
+    margin-left: 10px;
+    font-size: 12px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .section {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">🎮 NEX<span>PLAY</span></div>
- <nav><a href="#">Home</a><a href="#games">Games</a></nav>
+  <div class="logo">🎮 NEX<span>PLAY</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#games">Games</a>
+  </nav>
 </header>
 
-<section class="hero">
- <h1>PLAY <span>BEYOND</span> LIMITS</h1>
- <p>Discover exciting games. Challenge yourself.<br>Enter the world of NEXPLAY.</p>
- <div class="search">
-  <input type="text" id="search" placeholder="Search your favourite game..." oninput="filterGames()">
- </div>
+<section class="hero" id="home">
+  <h1>PLAY <span>BEYOND</span> LIMITS</h1>
+  <p>Discover exciting games. Play anytime, anywhere.</p>
+
+  <div class="search-box">
+    <input
+      type="text"
+      id="search"
+      placeholder="Search your favourite game..."
+    >
+  </div>
 </section>
 
 <div class="categories">
- <button class="active" onclick="setCategory('all',this)">All Games</button>
- <button onclick="setCategory('racing',this)">Racing</button>
- <button onclick="setCategory('action',this)">Action</button>
- <button onclick="setCategory('sports',this)">Sports</button>
- <button onclick="setCategory('arcade',this)">Arcade</button>
+  <button class="category active" data-category="all">All Games</button>
+  <button class="category" data-category="racing">Racing</button>
+  <button class="category" data-category="action">Action</button>
+  <button class="category" data-category="sports">Sports</button>
+  <button class="category" data-category="arcade">Arcade</button>
 </div>
 
 <section class="section" id="games">
- <h2>Explore Games</h2>
- <div class="games" id="gameList">
+  <h2 class="section-title">EXPLORE <span>GAMES</span></h2>
 
-  <div class="card" data-name="street racing" data-category="racing">
-   <div class="cover">🏎️</div>
-   <div class="info">
-    <h3>Street Racing</h3>
-    <p>Race through traffic and beat your high score.</p>
-    <div class="bottom">
-     <span class="status">AVAILABLE</span>
-     <a class="play" href="street-racing.html">PLAY NOW</a>
+  <div class="games" id="gameList">
+
+    <!-- STREET RACING -->
+    <div class="card" data-name="street racing" data-category="racing">
+      <div class="cover">🏎️</div>
+      <div class="info">
+        <h3>Street Racing</h3>
+        <p>Race through traffic and beat your highest score.</p>
+        <div class="bottom">
+          <span class="status">AVAILABLE</span>
+          <a class="play" href="street-racing.html">PLAY NOW</a>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
-  <div class="card" data-name="moto rider" data-category="racing">
-   <div class="cover">🏍️</div>
-   <div class="info">
-    <h3>Moto Rider</h3>
-    <p>Experience exciting motorcycle racing.</p>
-    <div class="bottom">
-     <span class="status">COMING SOON</span>
-     <button class="play coming" disabled>SOON</button>
+    <!-- MOTO RIDER -->
+    <div class="card" data-name="moto rider" data-category="racing">
+      <div class="cover">🏍️</div>
+      <div class="info">
+        <h3>Moto Rider</h3>
+        <p>Experience exciting motorcycle racing and avoid traffic.</p>
+        <div class="bottom">
+          <span class="status">AVAILABLE</span>
+          <a class="play" href="moto-rider.html">PLAY NOW</a>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
-  <div class="card" data-name="zombie survival" data-category="action">
-   <div class="cover">🧟</div>
-   <div class="info">
-    <h3>Zombie Survival</h3>
-    <p>Enter a survival adventure and test your skills.</p>
-    <div class="bottom">
-     <span class="status">COMING SOON</span>
-     <button class="play coming" disabled>SOON</button>
+    <!-- ZOMBIE SURVIVAL -->
+    <div class="card" data-name="zombie survival" data-category="action">
+      <div class="cover">🧟</div>
+      <div class="info">
+        <h3>Zombie Survival</h3>
+        <p>Enter a dangerous world and test your survival skills.</p>
+        <div class="bottom">
+          <span class="status soon">COMING SOON</span>
+          <button class="play coming" disabled>SOON</button>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
-  <div class="card" data-name="football stars" data-category="sports">
-   <div class="cover">⚽</div>
-   <div class="info">
-    <h3>Football Stars</h3>
-    <p>Take your shot and become a football champion.</p>
-    <div class="bottom">
-     <span class="status">COMING SOON</span>
-     <button class="play coming" disabled>SOON</button>
+    <!-- FOOTBALL STARS -->
+    <div class="card" data-name="football stars" data-category="sports">
+      <div class="cover">⚽</div>
+      <div class="info">
+        <h3>Football Stars</h3>
+        <p>Enjoy football challenges and become a champion.</p>
+        <div class="bottom">
+          <span class="status soon">COMING SOON</span>
+          <button class="play coming" disabled>SOON</button>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
-  <div class="card" data-name="space shooter" data-category="action">
-   <div class="cover">🚀</div>
-   <div class="info">
-    <h3>Space Shooter</h3>
-    <p>Explore space in an exciting arcade adventure.</p>
-    <div class="bottom">
-     <span class="status">COMING SOON</span>
-     <button class="play coming" disabled>SOON</button>
+    <!-- SPACE SHOOTER -->
+    <div class="card" data-name="space shooter" data-category="action">
+      <div class="cover">🚀</div>
+      <div class="info">
+        <h3>Space Shooter</h3>
+        <p>Explore space and enjoy an exciting arcade challenge.</p>
+        <div class="bottom">
+          <span class="status soon">COMING SOON</span>
+          <button class="play coming" disabled>SOON</button>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
-  <div class="card" data-name="subway runner" data-category="arcade">
-   <div class="cover">🏃</div>
-   <div class="info">
-    <h3>Subway Runner</h3>
-    <p>Run, dodge obstacles and beat your best score.</p>
-    <div class="bottom">
-     <span class="status">COMING SOON</span>
-     <button class="play coming" disabled>SOON</button>
+    <!-- SUBWAY RUNNER -->
+    <div class="card" data-name="subway runner" data-category="arcade">
+      <div class="cover">🏃</div>
+      <div class="info">
+        <h3>Subway Runner</h3>
+        <p>Run, dodge obstacles and beat your best score.</p>
+        <div class="bottom">
+          <span class="status soon">COMING SOON</span>
+          <button class="play coming" disabled>SOON</button>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
 
- </div>
+  </div>
 </section>
 
 <footer>
- <p>© 2026 NEXPLAY. All Rights Reserved.</p>
- <p style="margin-top:8px">Play Beyond Limits 🎮</p>
+  © 2026 NEXPLAY. All Rights Reserved.
 </footer>
 
 <script>
-let selectedCategory="all";
+const searchInput = document.getElementById("search");
+const cards = document.querySelectorAll(".card");
+const categoryButtons = document.querySelectorAll(".category");
 
-function filterGames(){
- const query=document.getElementById("search").value.toLowerCase();
- document.querySelectorAll(".card").forEach(card=>{
-  const name=card.dataset.name;
-  const category=card.dataset.category;
-  const matchesName=name.includes(query);
-  const matchesCategory=selectedCategory==="all"||category===selectedCategory;
-  card.classList.toggle("hidden",!(matchesName&&matchesCategory));
- });
+let selectedCategory = "all";
+
+function filterGames() {
+  const searchText = searchInput.value.toLowerCase();
+
+  cards.forEach(card => {
+    const name = card.dataset.name;
+    const category = card.dataset.category;
+
+    const matchesSearch = name.includes(searchText);
+    const matchesCategory =
+      selectedCategory === "all" ||
+      category === selectedCategory;
+
+    card.style.display =
+      matchesSearch && matchesCategory ? "block" : "none";
+  });
 }
 
-function setCategory(category,button){
- selectedCategory=category;
- document.querySelectorAll(".categories button").forEach(btn=>btn.classList.remove("active"));
- button.classList.add("active");
- filterGames();
-}
+searchInput.addEventListener("input", filterGames);
+
+categoryButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    categoryButtons.forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+    selectedCategory = button.dataset.category;
+
+    filterGames();
+  });
+});
 </script>
+
 </body>
 </html>
+
 
 
 

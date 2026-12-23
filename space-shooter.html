@@ -2,56 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Space Shooter - NEXPLAY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Shooter 3D</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
-header{padding:16px;background:#101222;border-bottom:1px solid #252b48}header a{color:#43e8ff;text-decoration:none;font-weight:bold}
-h1{color:#43e8ff;margin:22px 0 8px}p{color:#bbb;margin:8px 12px 16px}
-canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#080d25;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
-.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px}
-button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:13px 20px;font-weight:bold;font-size:15px;touch-action:none}
-#message{min-height:24px;color:#ffcf70}
+  html,body{margin:0;height:100%;overflow:hidden;background:#070a1f;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;top:12px;left:16px;color:#fff;font-size:18px;font-weight:800;pointer-events:none}
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#070a1fcc;color:#fff;text-align:center;padding:20px}
+  button{border:0;border-radius:8px;padding:14px 32px;font-size:18px;font-weight:800;background:#5ef2d6}
 </style>
 </head>
 <body>
-<header><a href="index.html">🎮 NEXPLAY</a></header>
-<h1>SPACE SHOOTER</h1>
-<p>Move your spaceship, shoot the asteroids and protect your ship!</p>
-<canvas id="game" width="420" height="600"></canvas>
-<div id="message">Tap START to begin. Use LEFT / RIGHT and FIRE.</div>
-<div class="controls">
-<button id="left">◀ LEFT</button><button id="fire">✦ FIRE</button>
-<button id="right">RIGHT ▶</button><button id="start">START / RESTART</button>
+<div id="hud"></div>
+<div id="menu">
+  <h1>Space Shooter</h1>
+  <p id="info">Drag to fly. Your ship fires automatically.<br>Computer: move the mouse or use arrow keys.</p>
+  <button id="play">Launch</button>
 </div>
-<p>Keyboard: ← → to move, SPACE to fire</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d'),msg=document.getElementById('message');
-let ship,rocks,shots,score,running,last,spawn,keys={};
-function reset(){ship={x:210,y:530};rocks=[];shots=[];score=0;running=true;last=0;spawn=0;msg.textContent='Destroy the asteroids and avoid collisions!';requestAnimationFrame(loop)}
-function drawShip(){ctx.fillStyle='#43e8ff';ctx.beginPath();ctx.moveTo(ship.x,ship.y-20);ctx.lineTo(ship.x-17,ship.y+17);ctx.lineTo(ship.x,ship.y+9);ctx.lineTo(ship.x+17,ship.y+17);ctx.closePath();ctx.fill()}
-function loop(t){
- if(!running)return;const dt=Math.min((t-last)/16||1,2);last=t;
- ctx.fillStyle='#080d25';ctx.fillRect(0,0,420,600);
- ctx.fillStyle='#fff';for(let i=0;i<45;i++){let sx=(i*97)%420,sy=(i*53+Math.floor(t/35))%600;ctx.fillRect(sx,sy,2,2)}
- if(keys.left)ship.x-=5*dt;if(keys.right)ship.x+=5*dt;ship.x=Math.max(20,Math.min(400,ship.x));
- spawn+=dt;if(spawn>38){rocks.push({x:15+Math.random()*390,y:-20,r:12+Math.random()*12,s:2+Math.random()*2});spawn=0}
- rocks.forEach(r=>r.y+=r.s*dt);shots.forEach(b=>b.y-=8*dt);
- for(let i=rocks.length-1;i>=0;i--){let r=rocks[i],hit=false;for(let j=shots.length-1;j>=0;j--){let b=shots[j];if(Math.hypot(r.x-b.x,r.y-b.y)<r.r+5){rocks.splice(i,1);shots.splice(j,1);score+=10;hit=true;break}}
- if(!hit&&Math.hypot(r.x-ship.x,r.y-ship.y)<r.r+14){running=false;msg.textContent='Game over! Score: '+score+'. Tap restart to play again.'}}
- rocks=rocks.filter(r=>r.y<630);shots=shots.filter(b=>b.y>-10);
- ctx.fillStyle='#ffb45e';rocks.forEach(r=>{ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.fill()});
- ctx.fillStyle='#a8f5ff';shots.forEach(b=>ctx.fillRect(b.x-3,b.y-9,6,14));drawShip();
- ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText('SCORE: '+score,14,28);
- if(running)requestAnimationFrame(loop)
+if(!window.THREE) document.body.innerHTML = '<p style="color:#fff;padding:20px">3D library load nahi hui. Internet check karke page reload karein.</p>';
+window.onerror = (m,s,line) => alert('Error: '+m+' (line '+line+')');
+const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070a1f);
+scene.fog = new THREE.Fog(0x070a1f,40,90);
+const camera = new THREE.PerspectiveCamera(60,1,0.1,200);
+camera.position.set(0,4,10); camera.lookAt(0,0,-8);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(renderer.domElement);
+let limit = 9;
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  limit = Math.min(9, 7*camera.aspect);
 }
-function shoot(){if(running)shots.push({x:ship.x,y:ship.y-20})}
-document.getElementById('start').onclick=reset;
-function hold(id,k){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
-hold('left','left');hold('right','right');document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.code==='Space'){e.preventDefault();shoot()}});
-document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
-ctx.fillStyle='white';ctx.font='bold 23px Arial';ctx.fillText('SPACE SHOOTER',105,275);ctx.font='16px Arial';ctx.fillText('Press START to launch',128,310);
+addEventListener('resize',resize); resize();
+scene.add(new THREE.HemisphereLight(0x99bbff,0x221133,0.9));
+const sun = new THREE.DirectionalLight(0xffddaa,0.9);
+sun.position.set(5,10,5); scene.add(sun);
+
+const mat = c => new THREE.MeshPhongMaterial({color:c, flatShading:true});
+const glow = c => new THREE.MeshBasicMaterial({color:c});
+function add(geo,m,parent=scene){ const o = new THREE.Mesh(geo,m); parent.add(o); return o; }
+
+// stars
+const pts = [];
+for(let i=0;i<900;i++) pts.push((Math.random()-0.5)*100, (Math.random()-0.5)*50-8, -Math.random()*100+10);
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+const stars = new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:0.2}));
+scene.add(stars);
+
+// player ship
+const ship = new THREE.Group(); scene.add(ship);
+const nose = add(new THREE.ConeGeometry(0.45,2.2,8),mat(0xdfe6ff),ship);
+nose.rotation.x = -Math.PI/2;
+add(new THREE.BoxGeometry(2.6,0.1,0.7),mat(0x3d7bff),ship).position.z = 0.5;
+const flame = add(new THREE.SphereGeometry(0.28,10,10),glow(0xffa53d),ship);
+flame.position.z = 1.3;
+
+let bullets = [], rocks = [], sparks = [];
+let score, lives, running = false, shotTimer, spawnTimer, age, safe;
+let tx = 0, last = null;
+const keys = {};
+addEventListener('keydown',e => keys[e.key] = true);
+addEventListener('keyup',e => keys[e.key] = false);
+const el = renderer.domElement;
+el.addEventListener('pointerdown',e => last = e.clientX);
+el.addEventListener('pointermove',e => {
+  if(e.pointerType === 'mouse') tx = (e.clientX/innerWidth*2-1)*limit;
+  else if(last !== null){ tx += (e.clientX-last)/innerWidth*limit*3; last = e.clientX; }
+});
+
+const bulletGeo = new THREE.BoxGeometry(0.12,0.12,1);
+const rockGeo = new THREE.IcosahedronGeometry(1,0);
+const sparkGeo = new THREE.BoxGeometry(0.15,0.15,0.15);
+function boom(pos,color){
+  for(let i=0;i<14;i++){
+    const s = add(sparkGeo,glow(color)); s.position.copy(pos);
+    s.userData = {v:new THREE.Vector3(Math.random()-0.5, Math.random()-0.5, Math.random()-0.5).normalize().multiplyScalar(9), life:0.5};
+    sparks.push(s);
+  }
+}
+const drop = o => { scene.remove(o); o.userData.dead = true; };
+
+$('play').onclick = () => {
+  [...bullets,...rocks,...sparks].forEach(drop);
+  bullets = []; rocks = []; sparks = [];
+  score = 0; lives = 3; shotTimer = spawnTimer = age = safe = 0; tx = 0;
+  running = true; $('menu').style.display = 'none'; $('play').blur();
+};
+
+function update(dt){
+  age += dt; safe -= dt;
+  tx += ((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*14*dt;
+  tx = THREE.MathUtils.clamp(tx,-limit,limit);
+  const dx = tx - ship.position.x;
+  ship.position.x += dx*Math.min(dt*10,1);
+  ship.rotation.z = -dx*0.25;
+  ship.visible = safe <= 0 || Math.floor(age*12)%2 === 0;
+  flame.scale.setScalar(0.8+Math.random()*0.5);
+
+  if((shotTimer -= dt) <= 0){
+    shotTimer = 0.18;
+    const b = add(bulletGeo,glow(0x5ef2d6));
+    b.position.set(ship.position.x,0,-1.4); bullets.push(b);
+  }
+  if((spawnTimer -= dt) <= 0){
+    spawnTimer = Math.max(0.3, 1.1 - age*0.012);
+    const big = Math.random() < 0.2;
+    const r = add(rockGeo,mat(big?0xc0456b:0x8a7a9c));
+    const size = big ? 1.6 : 0.6+Math.random()*0.5;
+    r.scale.setScalar(size);
+    r.position.set((Math.random()*2-1)*limit,0,-70);
+    r.userData = {size, hp:big?4:1, speed:12+Math.random()*8+age*0.1};
+    rocks.push(r);
+  }
+  bullets.forEach(b => { b.position.z -= 50*dt; if(b.position.z < -70) drop(b); });
+  rocks.forEach(r => {
+    const d = r.userData;
+    r.position.z += d.speed*dt;
+    r.rotation.x += dt; r.rotation.y += dt*1.4;
+    bullets.forEach(b => {
+      if(d.dead || b.userData.dead) return;
+      if(Math.abs(b.position.x-r.position.x) < d.size && Math.abs(b.position.z-r.position.z) < d.size+0.6){
+        drop(b);
+        if(--d.hp <= 0){ score += d.size > 1.5 ? 50 : 10; boom(r.position,0xffa53d); drop(r); }
+      }
+    });
+    if(!d.dead && safe <= 0 && r.position.distanceTo(ship.position) < d.size+0.7){
+      lives--; safe = 1.5; boom(ship.position,0xff4d4d); drop(r);
+    }
+    if(r.position.z > 12) drop(r);
+  });
+  bullets = bullets.filter(b => !b.userData.dead);
+  rocks = rocks.filter(r => !r.userData.dead);
+  if(lives <= 0){
+    running = false;
+    $('info').textContent = `Ship destroyed. Score: ${score}`;
+    $('play').textContent = 'Launch again';
+    $('menu').style.display = 'flex';
+  }
+  $('hud').textContent = `Score ${score}   Lives ${Math.max(lives,0)}`;
+}
+
+const clock = new THREE.Clock();
+function loop(){
+  const dt = Math.min(clock.getDelta(),0.05);
+  if(running) update(dt);
+  stars.position.z = (stars.position.z + dt*8) % 10;
+  sparks.forEach(s => {
+    s.position.addScaledVector(s.userData.v,dt);
+    if((s.userData.life -= dt) <= 0) drop(s);
+  });
+  sparks = sparks.filter(s => !s.userData.dead);
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+loop();
 </script>
 </body>
 </html>

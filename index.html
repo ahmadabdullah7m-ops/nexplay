@@ -1,175 +1,524 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
-<title>NEXPLAY — Discover Your Next Game</title>
+<meta name="theme-color" content="#070b16">
+<title>EXPLAY | Play Beyond Limits</title>
+
 <style>
-:root{--bg:#090d18;--panel:#111a2b;--panel2:#17243a;--line:#263650;--cyan:#55e6f2;--blue:#6487ff;--muted:#9aa9bd;--white:#f4f8ff}
 *{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ background:#070b16;
+ color:white;
+ font-family:Arial, sans-serif;
+ overflow-x:hidden;
+}
+
 html{scroll-behavior:smooth}
-body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
-a{color:inherit}
-header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1180px)/2));border-bottom:1px solid #ffffff12;background:#0b1120;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:23px;font-weight:900;letter-spacing:1.4px}
-.brand-mark{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07101c;font-size:21px;box-shadow:0 5px 22px #55e6f233}
-.brand span:last-child{color:var(--cyan)}
-nav{display:flex;align-items:center;gap:27px}
-nav a{text-decoration:none;color:#b9c5d6;font-size:14px;font-weight:600;transition:.2s}
-nav a:hover{color:var(--cyan)}
-.nav-cta{border:1px solid #55e6f255;padding:10px 16px;border-radius:9px;color:var(--cyan)}
-.hero{max-width:1180px;margin:auto;padding:76px 24px 56px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:19px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-h1{font-size:clamp(42px,6vw,70px);line-height:1.02;letter-spacing:-2.8px;font-weight:900;margin-bottom:20px}
-h1 span{background:linear-gradient(90deg,var(--cyan),#8da2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-copy{max-width:540px;color:var(--muted);font-size:16px;line-height:1.8;margin-bottom:28px}
-.hero-actions{display:flex;gap:13px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;padding:13px 20px;font-size:14px;font-weight:800;transition:.2s}
-.btn-primary{background:linear-gradient(100deg,var(--cyan),#8da2ff);color:#07101c;box-shadow:0 8px 24px #55e6f222}
-.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.btn-secondary{border:1px solid var(--line);color:#dce7f5;background:#ffffff05}
-.hero-art{min-height:290px;border:1px solid #ffffff16;border-radius:24px;background:radial-gradient(circle at 50% 42%,#2b4972 0,#17243d 35%,#101a2c 72%);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 25px 70px #0005}
-.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #8beefa25;border-radius:50%;width:280px;height:280px}
-.hero-art:after{width:390px;height:390px}
-.hero-emojis{position:relative;z-index:1;font-size:clamp(48px,7vw,76px);display:flex;gap:13px;filter:drop-shadow(0 12px 16px #0007);transform:rotate(-8deg)}
-.floating-tag{position:absolute;z-index:2;padding:9px 12px;border:1px solid #ffffff20;background:#0b1425d9;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.7px;color:#dcefff}
-.tag-one{top:24px;left:22px}.tag-two{right:20px;bottom:27px;color:var(--cyan)}
-main{max-width:1180px;margin:0 auto;padding:0 24px 75px}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:23px}
-.kicker{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:9px}
-h2{font-size:28px;letter-spacing:-.7px}
-.section-sub{color:var(--muted);font-size:13px;margin-top:8px}
-.search-wrap{position:relative;width:min(100%,310px)}
-.search-wrap span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8192aa;font-size:17px}
-#search{width:100%;background:#111a2b;border:1px solid var(--line);border-radius:10px;padding:13px 14px 13px 42px;color:white;outline:none;font-size:13px}
-#search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #55e6f214}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
-.filter{border:1px solid var(--line);background:#111a2b;color:#b7c5d8;padding:9px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
-.filter:hover,.filter.active{background:#55e6f2;color:#07101c;border-color:#55e6f2}
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
-.card{background:linear-gradient(160deg,#152239,#101827);border:1px solid #ffffff12;border-radius:16px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
-.card:hover{transform:translateY(-5px);border-color:#55e6f277;box-shadow:0 18px 38px #0005}
-.cover{height:168px;display:grid;place-items:center;position:relative;overflow:hidden}
-.cover:before{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 25px #ffffff08,0 0 0 50px #ffffff05}
-.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0c1424aa,transparent 70%)}
-.cover-icon{position:relative;z-index:1;font-size:74px;filter:drop-shadow(0 12px 14px #0007);transition:transform .25s}
-.card:hover .cover-icon{transform:scale(1.1) translateY(-3px)}
-.racing{background:radial-gradient(circle at 50% 40%,#344b74,#192c49 65%,#111a2b)}
-.zombie{background:radial-gradient(circle at 50% 40%,#49654a,#203b34 65%,#111a2b)}
-.football{background:radial-gradient(circle at 50% 40%,#387c59,#1d493b 65%,#111a2b)}
-.space{background:radial-gradient(circle at 50% 40%,#4a4b83,#25284e 65%,#111a2b)}
-.card-body{padding:18px}
-.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.card h3{font-size:18px;letter-spacing:-.3px}
-.genre{font-size:10px;color:#9eafc6;background:#ffffff0c;border:1px solid #ffffff12;border-radius:20px;padding:5px 8px;white-space:nowrap}
-.card p{color:var(--muted);font-size:12px;line-height:1.65;min-height:40px;margin-bottom:17px}
-.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.available{display:flex;align-items:center;gap:7px;color:#8de7c1;font-size:10px;font-weight:800;letter-spacing:.8px}
-.available:before{content:"";width:6px;height:6px;background:#63dfa5;border-radius:50%;box-shadow:0 0 8px #63dfa5}
-.play{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:var(--cyan);color:#07101c;padding:10px 13px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.4px;transition:.2s}
-.play:hover{background:#fff;transform:translateY(-1px)}
-.empty{display:none;color:var(--muted);text-align:center;padding:35px;border:1px dashed var(--line);border-radius:12px;grid-column:1/-1}
-footer{border-top:1px solid #ffffff12;background:#0b1120;padding:27px 24px;text-align:center;color:#8190a5;font-size:12px}
-.footer-brand{color:var(--cyan);font-weight:900;letter-spacing:1px;margin-bottom:7px}
-@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:58px}.hero-art{min-height:220px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){header{height:66px;padding:0 18px}.brand{font-size:19px}.brand-mark{width:34px;height:34px}nav{gap:13px}nav a{font-size:12px}.nav-cta{padding:8px 10px}.hero{padding:48px 19px 40px;gap:27px}h1{letter-spacing:-1.8px}.hero-copy{font-size:14px}.hero-art{min-height:185px}.hero-emojis{font-size:49px}main{padding:0 18px 55px}.section-head{align-items:stretch;flex-direction:column}.search-wrap{width:100%}.games{grid-template-columns:1fr 1fr;gap:12px}.cover{height:125px}.cover-icon{font-size:57px}.card-body{padding:13px}.card h3{font-size:15px}.card p{font-size:11px;min-height:54px}.genre{font-size:9px;padding:4px 6px}.play{padding:9px 10px;font-size:10px}.available{font-size:9px}.card-foot{align-items:flex-start;flex-direction:column}.section-head h2{font-size:25px}}
-@media(max-width:360px){.games{grid-template-columns:1fr}.card-foot{flex-direction:row;align-items:center}}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ background:
+ radial-gradient(circle at 20% 20%,#123b6844,transparent 35%),
+ radial-gradient(circle at 80% 70%,#005c7a33,transparent 35%);
+ pointer-events:none;
+ z-index:-1;
+}
+
+header{
+ height:75px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0 7%;
+ border-bottom:1px solid #ffffff15;
+ background:#070b16eF;
+ position:sticky;
+ top:0;
+ z-index:100;
+ backdrop-filter:blur(15px);
+}
+
+.logo{
+ font-size:27px;
+ font-weight:900;
+ letter-spacing:3px;
+ color:#fff;
+ text-shadow:0 0 15px #168fff;
+}
+
+.logo span{color:#24d9ff}
+
+nav a{
+ color:#b7c5dc;
+ text-decoration:none;
+ margin-left:25px;
+ font-size:14px;
+ transition:.3s;
+}
+
+nav a:hover{color:#29dfff}
+
+.hero{
+ min-height:440px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:65px 8%;
+ gap:30px;
+ overflow:hidden;
+}
+
+.hero-content{
+ animation:slideUp 1s ease;
+ max-width:600px;
+}
+
+.small-title{
+ color:#22dfff;
+ letter-spacing:4px;
+ font-size:12px;
+ font-weight:bold;
+}
+
+h1{
+ font-size:clamp(42px,7vw,75px);
+ line-height:1.05;
+ margin:20px 0;
+}
+
+h1 span{
+ color:#25dfff;
+ text-shadow:0 0 25px #168fff88;
+}
+
+.hero p{
+ color:#9eacc4;
+ line-height:1.8;
+ font-size:16px;
+}
+
+.main-btn{
+ display:inline-block;
+ margin-top:25px;
+ padding:15px 27px;
+ border-radius:8px;
+ background:linear-gradient(100deg,#1679ff,#20d9e8);
+ color:#06101c;
+ text-decoration:none;
+ font-weight:900;
+ box-shadow:0 0 25px #168fff66;
+ transition:.3s;
+}
+
+.main-btn:hover{
+ transform:translateY(-5px) scale(1.04);
+ box-shadow:0 0 35px #20d9e8aa;
+}
+
+.hero-art{
+ width:290px;
+ height:290px;
+ flex-shrink:0;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:radial-gradient(circle,#1a6fae,#101d3d 60%,transparent 70%);
+ border:1px solid #28cfff55;
+ box-shadow:0 0 65px #078bff55;
+ animation:float 4s ease-in-out infinite;
+}
+
+.hero-art div{
+ font-size:110px;
+ filter:drop-shadow(0 0 20px #20cfff);
+}
+
+.section{
+ padding:35px 7% 75px;
+}
+
+.section-title{
+ font-size:30px;
+ margin-bottom:8px;
+}
+
+.section-sub{
+ color:#8292aa;
+ font-size:14px;
+}
+
+.search{
+ width:100%;
+ max-width:450px;
+ margin:25px 0 18px;
+ padding:15px;
+ border-radius:9px;
+ background:#101b2d;
+ border:1px solid #263b5b;
+ outline:none;
+ color:white;
+ font-size:15px;
+}
+
+.search:focus{border-color:#24dfff}
+
+.filters{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:25px;
+}
+
+.filter{
+ background:#111d30;
+ color:#a9bad2;
+ border:1px solid #ffffff15;
+ border-radius:7px;
+ padding:11px 17px;
+ cursor:pointer;
+ transition:.3s;
+}
+
+.filter:hover,.filter.active{
+ background:#1266a8;
+ color:white;
+ border-color:#28dfff;
+ box-shadow:0 0 15px #168fff55;
+}
+
+.games{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:22px;
+}
+
+.game-card{
+ background:linear-gradient(145deg,#14243a,#0c1423);
+ border:1px solid #ffffff12;
+ border-radius:15px;
+ overflow:hidden;
+ transition:.35s;
+ animation:fadeIn .8s ease both;
+}
+
+.game-card:hover{
+ transform:translateY(-9px) scale(1.02);
+ border-color:#25dfff;
+ box-shadow:0 12px 35px #078bff33;
+}
+
+.cover{
+ height:175px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:75px;
+ position:relative;
+ overflow:hidden;
+}
+
+.cover:after{
+ content:"";
+ position:absolute;
+ width:180px;
+ height:180px;
+ border:1px solid #ffffff22;
+ border-radius:50%;
+ animation:rotate 12s linear infinite;
+}
+
+.car{background:linear-gradient(135deg,#102f58,#126e91)}
+.moto{background:linear-gradient(135deg,#402050,#a34267)}
+.football{background:linear-gradient(135deg,#14513c,#168c69)}
+.zombie{background:linear-gradient(135deg,#273e29,#7d4934)}
+.space{background:linear-gradient(135deg,#151a4d,#5144a0)}
+
+.game-icon{
+ z-index:2;
+ animation:float 3s ease-in-out infinite;
+ filter:drop-shadow(0 8px 12px #0008);
+}
+
+.card-info{padding:18px}
+
+.card-info h3{
+ font-size:19px;
+ margin-bottom:9px;
+}
+
+.card-info p{
+ color:#92a2ba;
+ font-size:13px;
+ line-height:1.6;
+ min-height:40px;
+}
+
+.available{
+ display:inline-block;
+ color:#58e7b0;
+ font-size:10px;
+ font-weight:bold;
+ letter-spacing:1px;
+ margin-bottom:12px;
+}
+
+.play-btn{
+ display:block;
+ text-align:center;
+ padding:12px;
+ margin-top:15px;
+ background:#ffffff0c;
+ border:1px solid #ffffff20;
+ border-radius:7px;
+ text-decoration:none;
+ color:white;
+ font-size:13px;
+ font-weight:bold;
+ transition:.3s;
+}
+
+.play-btn:hover{
+ background:linear-gradient(90deg,#1679ff,#20d9e8);
+ color:#06101c;
+ border-color:transparent;
+}
+
+footer{
+ text-align:center;
+ padding:30px 15px;
+ border-top:1px solid #ffffff15;
+ color:#74849c;
+ font-size:13px;
+}
+
+footer strong{color:#26dfff}
+
+.particle{
+ position:fixed;
+ width:4px;
+ height:4px;
+ background:#20dfff;
+ border-radius:50%;
+ opacity:.5;
+ pointer-events:none;
+ animation:rise linear infinite;
+ z-index:-1;
+}
+
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-13px)}
+}
+
+@keyframes slideUp{
+ from{opacity:0;transform:translateY(35px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes fadeIn{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes rotate{
+ from{transform:rotate(0)}
+ to{transform:rotate(360deg)}
+}
+
+@keyframes rise{
+ from{transform:translateY(100vh);opacity:0}
+ 20%{opacity:.6}
+ to{transform:translateY(-10vh);opacity:0}
+}
+
+@media(max-width:850px){
+ .games{grid-template-columns:repeat(2,1fr)}
+ .hero-art{width:220px;height:220px}
+ .hero-art div{font-size:80px}
+}
+
+@media(max-width:600px){
+ header{padding:0 5%;height:65px}
+ .logo{font-size:22px}
+ nav a{margin-left:12px;font-size:12px}
+ nav a:nth-child(2){display:none}
+ .hero{padding:55px 7%;flex-direction:column;text-align:center}
+ .hero-art{width:190px;height:190px}
+ .hero-art div{font-size:70px}
+ .section{padding:30px 5% 55px}
+ .games{grid-template-columns:1fr}
+ .cover{height:185px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-  <a class="brand" href="#home"><span class="brand-mark">N</span><span>NEX<span>PLAY</span></span></a>
-  <nav><a href="#home">Home</a><a href="#games">Games</a><a class="nav-cta" href="#games">Explore</a></nav>
+ <div class="logo">EX<span>PLAY</span></div>
+ <nav>
+  <a href="#">Home</a>
+  <a href="#games">Games</a>
+  <a href="#about">About</a>
+ </nav>
 </header>
 
-<section class="hero" id="home">
-  <div>
-    <div class="eyebrow"><span class="dot"></span> YOUR NEXT LEVEL STARTS HERE</div>
-    <h1>PLAY MORE.<br><span>GO BEYOND.</span></h1>
-    <p class="hero-copy">Discover a collection of fun browser games. Jump into the action, challenge your skills and chase your next high score — all in one place.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#games">EXPLORE GAMES&nbsp; →</a>
-      <a class="btn btn-secondary" href="#games">5 GAMES AVAILABLE</a>
-    </div>
-  </div>
-  <div class="hero-art" aria-label="Gaming collection artwork">
-    <div class="floating-tag tag-one">NEXPLAY ARCADE</div>
-    <div class="hero-emojis"><span>🏎️</span><span>⚽</span><span>🚀</span></div>
-    <div class="floating-tag tag-two">READY TO PLAY&nbsp; ●</div>
-  </div>
+<section class="hero">
+ <div class="hero-content">
+  <div class="small-title">WELCOME TO EXPLAY</div>
+  <h1>PLAY BEYOND <span>LIMITS.</span></h1>
+  <p>
+   Discover exciting games, challenge yourself and
+   experience gaming in a whole new way.
+   Your next adventure starts here.
+  </p>
+  <a href="#games" class="main-btn">EXPLORE GAMES →</a>
+ </div>
+
+ <div class="hero-art">
+  <div>🎮</div>
+ </div>
 </section>
 
-<main id="games">
-  <div class="section-head">
-    <div><div class="kicker">THE GAME LIBRARY</div><h2>Explore Games</h2><p class="section-sub">Pick a game and start playing instantly.</p></div>
-    <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search games..." aria-label="Search games"></div>
+<section class="section" id="games">
+
+ <h2 class="section-title">Explore Games</h2>
+ <p class="section-sub">Choose your favourite game and start playing.</p>
+
+ <input
+  class="search"
+  id="search"
+  type="search"
+  placeholder="🔍 Search your favourite game..."
+ >
+
+ <div class="filters">
+  <button class="filter active" data-category="all">All Games</button>
+  <button class="filter" data-category="racing">Racing</button>
+  <button class="filter" data-category="sports">Sports</button>
+  <button class="filter" data-category="action">Action</button>
+ </div>
+
+ <div class="games" id="gameList">
+
+  <div class="game-card" data-name="car racing" data-category="racing">
+   <div class="cover car"><span class="game-icon">🏎️</span></div>
+   <div class="card-info">
+    <span class="available">● AVAILABLE</span>
+    <h3>Car Racing</h3>
+    <p>Drive fast, dodge traffic and beat your high score.</p>
+    <a href="street-racing.html" class="play-btn">PLAY NOW →</a>
+   </div>
   </div>
 
-  <div class="filters">
-    <button class="filter active" data-category="all">All Games</button>
-    <button class="filter" data-category="racing">Racing</button>
-    <button class="filter" data-category="action">Action</button>
-    <button class="filter" data-category="sports">Sports</button>
+  <div class="game-card" data-name="moto rider" data-category="racing">
+   <div class="cover moto"><span class="game-icon">🏍️</span></div>
+   <div class="card-info">
+    <span class="available">● AVAILABLE</span>
+    <h3>Moto Rider</h3>
+    <p>Ride your motorcycle and avoid obstacles.</p>
+    <a href="moto-rider.html" class="play-btn">PLAY NOW →</a>
+   </div>
   </div>
 
-  <div class="games" id="gameList">
-    <article class="card" data-name="street racing" data-category="racing">
-      <div class="cover racing"><span class="cover-icon">🏎️</span></div>
-      <div class="card-body"><div class="card-top"><h3>Street Racing</h3><span class="genre">RACING</span></div><p>Race through traffic, dodge cars and beat your highest score.</p><div class="card-foot"><span class="available">AVAILABLE</span><a class="play" href="street-racing.html">PLAY NOW <span>→</span></a></div></div>
-    </article>
-
-    <article class="card" data-name="moto rider" data-category="racing">
-      <div class="cover racing"><span class="cover-icon">🏍️</span></div>
-      <div class="card-body"><div class="card-top"><h3>Moto Rider</h3><span class="genre">RACING</span></div><p>Ride your motorcycle, avoid traffic and push for a new record.</p><div class="card-foot"><span class="available">AVAILABLE</span><a class="play" href="moto-rider.html">PLAY NOW <span>→</span></a></div></div>
-    </article>
-
-    <article class="card" data-name="zombie survival" data-category="action">
-      <div class="cover zombie"><span class="cover-icon">🧟</span></div>
-      <div class="card-body"><div class="card-top"><h3>Zombie Survival</h3><span class="genre">ACTION</span></div><p>Dodge the zombies and see how long you can survive.</p><div class="card-foot"><span class="available">AVAILABLE</span><a class="play" href="zombie-survival.html">PLAY NOW <span>→</span></a></div></div>
-    </article>
-
-    <article class="card" data-name="football stars" data-category="sports">
-      <div class="cover football"><span class="cover-icon">⚽</span></div>
-      <div class="card-body"><div class="card-top"><h3>Football Stars</h3><span class="genre">SPORTS</span></div><p>Aim your shot, beat the goalkeeper and score goals.</p><div class="card-foot"><span class="available">AVAILABLE</span><a class="play" href="football-stars.html">PLAY NOW <span>→</span></a></div></div>
-    </article>
-
-    <article class="card" data-name="space shooter" data-category="action">
-      <div class="cover space"><span class="cover-icon">🚀</span></div>
-      <div class="card-body"><div class="card-top"><h3>Space Shooter</h3><span class="genre">ACTION</span></div><p>Fly your spaceship, destroy asteroids and protect your ship.</p><div class="card-foot"><span class="available">AVAILABLE</span><a class="play" href="space-shooter.html">PLAY NOW <span>→</span></a></div></div>
-    </article>
-    <div class="empty" id="empty">No games found. Try another search.</div>
+  <div class="game-card" data-name="football" data-category="sports">
+   <div class="cover football"><span class="game-icon">⚽</span></div>
+   <div class="card-info">
+    <span class="available">● AVAILABLE</span>
+    <h3>Football</h3>
+    <p>Take your shot and score amazing goals.</p>
+    <a href="football-stars.html" class="play-btn">PLAY NOW →</a>
+   </div>
   </div>
-</main>
 
-<footer><div class="footer-brand">NEXPLAY</div><div>Play beyond limits. © 2026 NEXPLAY. All rights reserved.</div></footer>
+  <div class="game-card" data-name="zombie survival" data-category="action">
+   <div class="cover zombie"><span class="game-icon">🧟</span></div>
+   <div class="card-info">
+    <span class="available">● AVAILABLE</span>
+    <h3>Zombie Survival</h3>
+    <p>Survive the challenge and beat your best score.</p>
+    <a href="zombie-survival.html" class="play-btn">PLAY NOW →</a>
+   </div>
+  </div>
+
+  <div class="game-card" data-name="space shooter" data-category="action">
+   <div class="cover space"><span class="game-icon">🚀</span></div>
+   <div class="card-info">
+    <span class="available">● AVAILABLE</span>
+    <h3>Space Shooter</h3>
+    <p>Explore space and avoid incoming asteroids.</p>
+    <a href="space-shooter.html" class="play-btn">PLAY NOW →</a>
+   </div>
+  </div>
+
+ </div>
+ <p id="noResults" style="display:none;color:#9eacc4;margin-top:20px">
+  No games found.
+ </p>
+</section>
+
+<section class="section" id="about">
+ <h2 class="section-title">About EXPLAY</h2>
+ <p class="section-sub">
+  Your gaming destination. Discover, play and enjoy.
+  More exciting games coming soon!
+ </p>
+</section>
+
+<footer>
+ © 2026 <strong>EXPLAY</strong> — PLAY BEYOND LIMITS.
+</footer>
 
 <script>
-const search=document.getElementById('search');
-const cards=[...document.querySelectorAll('.card')];
-const filters=[...document.querySelectorAll('.filter')];
-const empty=document.getElementById('empty');
-let category='all';
-function applyFilters(){
-  const q=search.value.trim().toLowerCase();
-  let visible=0;
-  cards.forEach(card=>{
-    const matchName=card.dataset.name.includes(q);
-    const matchCategory=category==='all'||card.dataset.category===category;
-    const show=matchName&&matchCategory;
-    card.style.display=show?'block':'none';
-    if(show)visible++;
-  });
-  empty.style.display=visible?'none':'block';
+// Animated background particles
+for(let i=0;i<22;i++){
+ const p=document.createElement('div');
+ p.className='particle';
+ p.style.left=Math.random()*100+'%';
+ p.style.animationDuration=(7+Math.random()*12)+'s';
+ p.style.animationDelay=Math.random()*10+'s';
+ document.body.appendChild(p);
 }
-search.addEventListener('input',applyFilters);
-filters.forEach(btn=>btn.addEventListener('click',()=>{
-  filters.forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  category=btn.dataset.category;
-  applyFilters();
-}));
+
+// Search and category filters
+const search=document.getElementById('search');
+const cards=[...document.querySelectorAll('.game-card')];
+const buttons=[...document.querySelectorAll('.filter')];
+let selected='all';
+
+function filterGames(){
+ const query=search.value.toLowerCase().trim();
+ let visible=0;
+
+ cards.forEach(card=>{
+  const matchesName=card.dataset.name.includes(query);
+  const matchesCategory=selected==='all'||card.dataset.category===selected;
+  const show=matchesName&&matchesCategory;
+
+  card.style.display=show?'':'none';
+  if(show) visible++;
+ });
+
+ document.getElementById('noResults').style.display=visible?'none':'block';
+}
+
+search.addEventListener('input',filterGames);
+
+buttons.forEach(button=>{
+ button.addEventListener('click',()=>{
+  buttons.forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  selected=button.dataset.category;
+  filterGames();
+ });
+});
 </script>
+
 </body>
 </html>

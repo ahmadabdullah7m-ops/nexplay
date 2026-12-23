@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Stars - NEXPLAY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
+header{padding:16px;background:#101222;border-bottom:1px solid #252b48}header a{color:#43e8ff;text-decoration:none;font-weight:bold}
+h1{color:#43e8ff;margin:22px 0 8px}p{color:#bbb;margin:8px 12px 16px}
+canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#237b42;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px}
+button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;font-size:15px;touch-action:none}
+#message{min-height:24px;color:#ffcf70}
+</style>
+</head>
+<body>
+<header><a href="index.html">🎮 NEXPLAY</a></header>
+<h1>FOOTBALL STARS</h1>
+<p>Kick the ball into the goal. Aim carefully and beat your score!</p>
+<canvas id="game" width="420" height="600"></canvas>
+<div id="message">Tap START, then use the arrows to aim and shoot.</div>
+<div class="controls">
+<button id="left">◀ LEFT</button><button id="up">▲ UP</button>
+<button id="right">RIGHT ▶</button><button id="shoot">⚽ SHOOT</button>
+<button id="start">START / RESTART</button>
+</div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'),msg=document.getElementById('message');
+let ball,aim,score,shots,active,keeper,move={};
+function reset(){ball={x:210,y:475,r:12,vx:0,vy:0};aim=0;score=0;shots=0;active=true;keeper={x:210,dir:1};msg.textContent='Aim with LEFT / RIGHT, then SHOOT!';draw()}
+function draw(){
+ x.clearRect(0,0,420,600);
+ x.fillStyle='#238347';x.fillRect(0,0,420,600);
+ x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(18,18,384,564);
+ x.beginPath();x.moveTo(18,300);x.lineTo(402,300);x.stroke();
+ x.beginPath();x.arc(210,300,55,0,Math.PI*2);x.stroke();
+ // goal
+ x.fillStyle='#e9f5ff';x.fillRect(130,18,160,12);x.fillRect(130,18,8,55);x.fillRect(282,18,8,55);
+ x.strokeStyle='#d9e8f5';x.lineWidth=1;
+ for(let i=0;i<=8;i++){x.beginPath();x.moveTo(130+i*20,18);x.lineTo(130+i*20,70);x.stroke()}
+ for(let j=0;j<=3;j++){x.beginPath();x.moveTo(130,18+j*17);x.lineTo(290,18+j*17);x.stroke()}
+ // goalkeeper
+ x.fillStyle='#ffcf59';x.fillRect(keeper.x-25,65,50,20);
+ x.fillStyle='#fff';x.font='bold 18px Arial';x.fillText('GOAL: '+score,15,570);x.fillText('SHOTS: '+shots,310,570);
+ // aim guide
+ if(active && ball.y>100){x.strokeStyle='#ffffff88';x.setLineDash([6,6]);x.beginPath();x.moveTo(ball.x,ball.y);x.lineTo(ball.x+Math.sin(aim)*130,ball.y-180);x.stroke();x.setLineDash([])}
+ // ball
+ x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.r,0,Math.PI*2);x.fill();
+ x.fillStyle='#222';x.beginPath();x.arc(ball.x,ball.y,4,0,Math.PI*2);x.fill();
+}
+function tick(){
+ if(!active)return;
+ keeper.x+=keeper.dir*1.6;if(keeper.x>270||keeper.x<150)keeper.dir*=-1;
+ if(ball.vx||ball.vy){
+  ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.985;ball.vy*=.985;
+  if(ball.y<85){
+   if(ball.x>130&&ball.x<290&&Math.abs(ball.x-keeper.x)>27){score++;msg.textContent='GOAL! Great shot!';}
+   else msg.textContent='Missed! Try another shot.';
+   ball={x:210,y:475,r:12,vx:0,vy:0};
+  }
+  if(ball.x<12||ball.x>408){ball={x:210,y:475,r:12,vx:0,vy:0};msg.textContent='Out of bounds. Try again.'}
+ }
+ draw();requestAnimationFrame(tick);
+}
+function start(){reset();requestAnimationFrame(tick)}
+document.getElementById('start').onclick=start;
+document.getElementById('left').onclick=()=>{if(active)aim=Math.max(-.65,aim-.12);draw()};
+document.getElementById('right').onclick=()=>{if(active)aim=Math.min(.65,aim+.12);draw()};
+document.getElementById('up').onclick=()=>{if(active)aim=0;draw()};
+document.getElementById('shoot').onclick=()=>{if(active&&ball.vx===0&&ball.vy===0){shots++;ball.vx=Math.sin(aim)*5;ball.vy=-8;msg.textContent='Shot taken!';draw()}};
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')document.getElementById('left').click();
+ if(e.key==='ArrowRight'||e.key==='d')document.getElementById('right').click();
+ if(e.key==='ArrowUp'||e.key===' ')document.getElementById('shoot').click();
+});
+reset();active=false;msg.textContent='Tap START to begin your football challenge.';
+</script>
+</body>
+</html>

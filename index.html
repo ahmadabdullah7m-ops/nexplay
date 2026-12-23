@@ -4,1205 +4,696 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXPLAY | Ultimate Gaming Arena</title>
+<meta name="theme-color" content="#070b19">
+<title>NEXPLAY — Ultimate Gaming Universe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root{
-  --bg:#050914;
-  --panel:#0b1425;
-  --panel2:#101e33;
-  --blue:#00c8ff;
-  --blue2:#087cff;
-  --white:#f4f8ff;
-  --muted:#91a3bc;
-  --border:rgba(0,200,255,.18);
+ --bg:#070b19;
+ --panel:#10182c;
+ --panel2:#151f38;
+ --text:#f4f7ff;
+ --muted:#91a1bd;
+ --border:rgba(0,200,255,.17);
+ --blue:#00d5ff;
+ --purple:#895bff;
+ --shadow:rgba(0,150,255,.12);
+ --header:rgba(7,11,25,.86);
+ --input:#080e20;
 }
-
-*{margin:0;padding:0;box-sizing:border-box}
-
+body.light{
+ --bg:#edf2fb;
+ --panel:#ffffff;
+ --panel2:#e7eefb;
+ --text:#111a30;
+ --muted:#61718c;
+ --border:rgba(34,90,160,.18);
+ --blue:#087fc2;
+ --purple:#7650d9;
+ --shadow:rgba(20,60,120,.09);
+ --header:rgba(237,242,251,.88);
+ --input:#f3f6fc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-
 body{
-  background:var(--bg);
-  color:var(--white);
-  font-family:Inter,sans-serif;
-  overflow-x:hidden;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,sans-serif;
+ overflow-x:hidden;
+ transition:background .4s,color .4s;
 }
-
 a{text-decoration:none;color:inherit}
 button{font-family:inherit;cursor:pointer}
-
-.background-glow{
-  position:fixed;
-  width:500px;
-  height:500px;
-  border-radius:50%;
-  background:rgba(0,140,255,.08);
-  filter:blur(110px);
-  z-index:-1;
-  pointer-events:none;
+#particles{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:-2;pointer-events:none;
 }
-
-.glow-one{top:100px;left:-200px}
-.glow-two{right:-200px;top:650px}
-
+.ambient{
+ position:fixed;width:450px;height:450px;
+ border-radius:50%;filter:blur(110px);
+ opacity:.13;pointer-events:none;z-index:-1;
+ background:var(--blue);
+}
+.ambient.one{top:100px;left:-230px}
+.ambient.two{top:650px;right:-230px;background:var(--purple)}
 header{
-  height:76px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 7%;
-  background:rgba(5,9,20,.9);
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:100;
-  backdrop-filter:blur(20px);
+ height:76px;padding:0 7%;
+ display:flex;align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:100;
+ background:var(--header);
+ backdrop-filter:blur(20px);
+ border-bottom:1px solid var(--border);
+ transition:background .4s;
 }
-
 .logo{
-  font-family:Orbitron,sans-serif;
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:2px;
+ font-family:Orbitron,sans-serif;
+ font-size:24px;font-weight:900;letter-spacing:2px;
 }
-
 .logo span{color:var(--blue)}
-
-nav{
-  display:flex;
-  gap:27px;
-  align-items:center;
-}
-
+nav{display:flex;gap:25px;align-items:center}
 nav a{
-  color:var(--muted);
-  font-size:12px;
-  font-weight:700;
-  letter-spacing:1px;
-  transition:.3s;
+ color:var(--muted);font-size:10px;font-weight:900;
+ letter-spacing:1px;transition:.3s;
 }
-
 nav a:hover{color:var(--blue)}
-
-.sound-btn{
-  border:1px solid var(--border);
-  color:var(--blue);
-  background:#0c1b2e;
-  padding:10px 15px;
-  border-radius:9px;
-  font-size:12px;
-  font-weight:800;
+.header-actions{display:flex;gap:9px}
+.action-btn{
+ background:var(--panel);
+ border:1px solid var(--border);
+ color:var(--text);
+ border-radius:9px;
+ padding:10px 13px;
+ font-size:11px;font-weight:800;
+ transition:.3s;
 }
-
-.sound-btn:hover{
-  background:#12304b;
-  box-shadow:0 0 18px rgba(0,200,255,.2);
-}
-
+.action-btn:hover{border-color:var(--blue);transform:translateY(-2px)}
 .hero{
-  min-height:520px;
-  padding:85px 7% 65px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:30px;
-  position:relative;
+ min-height:560px;
+ padding:85px 7%;
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:35px;position:relative;
 }
-
-.hero-content{max-width:650px}
-
+.hero-content{max-width:650px;z-index:2}
 .eyebrow{
-  color:var(--blue);
-  font-size:12px;
-  letter-spacing:4px;
-  font-weight:800;
-  margin-bottom:20px;
+ color:var(--blue);font-size:10px;
+ font-weight:900;letter-spacing:4px;
+ border:1px solid var(--border);
+ background:var(--panel);
+ display:inline-block;
+ padding:10px 15px;border-radius:30px;
+ margin-bottom:24px;
 }
-
 .hero h1{
-  font-family:Orbitron,sans-serif;
-  font-size:clamp(40px,6vw,76px);
-  line-height:1.12;
-  font-weight:900;
+ font-family:Orbitron,sans-serif;
+ font-size:clamp(42px,6vw,76px);
+ line-height:1.13;font-weight:900;
 }
-
-.hero h1 span{
-  color:var(--blue);
-  text-shadow:0 0 35px rgba(0,200,255,.3);
+.gradient-text{
+ background:linear-gradient(100deg,var(--blue),var(--purple));
+ background-clip:text;color:transparent;
 }
-
 .hero p{
-  color:var(--muted);
-  line-height:1.8;
-  max-width:510px;
-  margin:22px 0 30px;
-  font-size:14px;
+ color:var(--muted);font-size:13px;
+ line-height:1.9;max-width:510px;
+ margin:22px 0 30px;
 }
-
-.primary-btn{
-  display:inline-block;
-  padding:15px 25px;
-  border:0;
-  border-radius:8px;
-  color:#00111c;
-  background:linear-gradient(120deg,#00d5ff,#087cff);
-  font-weight:900;
-  font-size:12px;
-  letter-spacing:1px;
-  box-shadow:0 8px 30px rgba(0,160,255,.2);
-  transition:.3s;
+.primary{
+ border:0;color:white;
+ background:linear-gradient(110deg,#00aeea,#6552ed);
+ border-radius:8px;padding:15px 24px;
+ font-size:11px;font-weight:900;
+ letter-spacing:1px;
+ box-shadow:0 8px 25px var(--shadow);
+ transition:.3s;
 }
-
-.primary-btn:hover{
-  transform:translateY(-4px);
-  box-shadow:0 12px 35px rgba(0,180,255,.35);
+.primary:hover{transform:translateY(-4px);filter:brightness(1.15)}
+.secondary{
+ display:inline-block;
+ padding:14px 22px;
+ border:1px solid var(--border);
+ border-radius:8px;margin-left:10px;
+ font-size:11px;font-weight:800;
 }
-
-.secondary-btn{
-  display:inline-block;
-  padding:14px 23px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  margin-left:10px;
-  color:var(--white);
-  font-size:12px;
-  font-weight:800;
+.hero-art{
+ width:350px;height:350px;
+ display:grid;place-items:center;
+ position:relative;flex-shrink:0;
 }
-
-.hero-visual{
-  width:340px;
-  height:340px;
-  display:grid;
-  place-items:center;
-  position:relative;
-  flex-shrink:0;
+.core{
+ width:205px;height:205px;
+ border-radius:50%;
+ display:grid;place-items:center;
+ font-family:Orbitron;font-size:100px;font-weight:900;
+ color:white;
+ background:radial-gradient(circle at 30% 25%,#d9ffff,#008dff 35%,#4931a4 75%,#080c21);
+ box-shadow:0 0 45px rgba(0,180,255,.4),inset -20px -25px 45px #080b19;
+ animation:float 4s ease-in-out infinite;
+ position:relative;z-index:2;
 }
-
-.orb{
-  width:230px;
-  height:230px;
-  border-radius:50%;
-  background:
-  radial-gradient(circle at 30% 25%,#b9f5ff,#087cff 28%,#07152e 65%,#030713);
-  box-shadow:
-  0 0 35px rgba(0,180,255,.4),
-  0 0 100px rgba(0,100,255,.25),
-  inset -20px -25px 45px #020817;
-  animation:float 4s ease-in-out infinite;
-  position:relative;
+.ring{
+ position:absolute;width:290px;height:290px;
+ border:2px solid rgba(0,190,255,.4);
+ border-radius:50%;transform:rotateX(65deg);
+ animation:orbit 12s linear infinite;
 }
-
-.orb:after{
-  content:"";
-  position:absolute;
-  inset:-22px;
-  border:2px solid rgba(0,200,255,.35);
-  border-radius:50%;
-  transform:rotateX(65deg);
-  animation:spin 8s linear infinite;
+.ring.two{
+ width:340px;height:340px;
+ border-color:rgba(137,91,255,.35);
+ animation:orbit 17s linear infinite reverse;
 }
-
-.orb:before{
-  content:"N";
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  font-family:Orbitron;
-  font-size:100px;
-  font-weight:900;
-  color:rgba(255,255,255,.85);
-  text-shadow:0 0 30px #00c8ff;
+.ring.three{
+ width:240px;height:240px;
+ border-color:rgba(0,190,255,.2);
+ animation:orbit 9s linear infinite;
 }
-
-@keyframes float{
-  0%,100%{transform:translateY(0) rotate(0)}
-  50%{transform:translateY(-18px) rotate(8deg)}
+@keyframes orbit{to{transform:rotateX(65deg) rotateZ(360deg)}}
+@keyframes float{50%{transform:translateY(-17px) rotate(5deg)}}
+.section{padding:48px 7%}
+.heading{
+ display:flex;justify-content:space-between;
+ align-items:end;gap:15px;margin-bottom:23px;
 }
-
-@keyframes spin{
-  to{transform:rotateX(65deg) rotateZ(360deg)}
+.heading h2{font-family:Orbitron;font-size:22px}
+.heading h2 span{color:var(--blue)}
+.heading p{font-size:11px;color:var(--muted);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.stat{
+ padding:22px;border:1px solid var(--border);
+ border-radius:13px;background:var(--panel);
+ box-shadow:0 12px 30px var(--shadow);
+ transition:.3s;
 }
-
-.section{
-  padding:55px 7%;
+.stat:hover{transform:translateY(-6px);border-color:var(--blue)}
+.stat-icon{font-size:26px;margin-bottom:12px}
+.stat h3{font-family:Orbitron;font-size:25px;color:var(--blue)}
+.stat p{font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+.profile{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:20px;
+ background:var(--panel);border:1px solid var(--border);
+ padding:25px;border-radius:15px;
 }
-
-.section-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  margin-bottom:25px;
-  gap:15px;
-}
-
-.section-heading h2{
-  font-family:Orbitron,sans-serif;
-  font-size:23px;
-}
-
-.section-heading h2 span{color:var(--blue)}
-
-.section-heading p{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:8px;
-}
-
-.stats{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:15px;
-}
-
-.stat-card{
-  background:linear-gradient(145deg,#101f35,#091322);
-  border:1px solid var(--border);
-  padding:23px;
-  border-radius:13px;
-  transition:.3s;
-}
-
-.stat-card:hover{
-  transform:translateY(-5px);
-  border-color:var(--blue);
-}
-
-.stat-icon{
-  font-size:25px;
-  margin-bottom:14px;
-}
-
-.stat-card h3{
-  font-family:Orbitron;
-  font-size:25px;
-  color:var(--blue);
-}
-
-.stat-card p{
-  font-size:11px;
-  color:var(--muted);
-  margin-top:7px;
-  letter-spacing:1px;
-}
-
-.profile-box{
-  background:linear-gradient(120deg,#10223a,#091323);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:25px;
-}
-
-.profile-left{
-  display:flex;
-  align-items:center;
-  gap:17px;
-}
-
+.profile-left{display:flex;align-items:center;gap:15px}
 .avatar{
-  width:65px;
-  height:65px;
-  display:grid;
-  place-items:center;
-  border-radius:15px;
-  font-size:30px;
-  background:linear-gradient(135deg,#00c8ff,#0756c9);
-  box-shadow:0 0 25px rgba(0,180,255,.2);
+ width:62px;height:62px;border-radius:16px;
+ display:grid;place-items:center;font-size:28px;
+ background:linear-gradient(135deg,#00bce9,#7754ed);
 }
-
-.profile-info h3{font-size:18px}
-.profile-info p{font-size:11px;color:var(--muted);margin-top:6px}
-
-.name-input{
-  margin-top:10px;
-  background:#07101e;
-  border:1px solid var(--border);
-  border-radius:6px;
-  padding:9px;
-  color:white;
-  width:170px;
-  outline:none;
+.profile h3{font-size:17px}
+.profile p{color:var(--muted);font-size:11px;margin-top:5px}
+input{
+ width:160px;padding:9px;margin-top:9px;
+ background:var(--input);border:1px solid var(--border);
+ color:var(--text);border-radius:6px;outline:none;
 }
-
-.save-btn{
-  padding:9px 13px;
-  background:#087cff;
-  border:0;
-  color:white;
-  border-radius:6px;
-  margin-left:5px;
-  font-weight:700;
-  font-size:11px;
+.save{
+ padding:9px 12px;border:0;border-radius:6px;
+ background:var(--blue);color:#00121c;
+ font-size:10px;font-weight:900;
 }
-
-.progress-area{width:38%;min-width:190px}
-.progress-text{
-  display:flex;
-  justify-content:space-between;
-  font-size:11px;
-  margin-bottom:10px;
+.progress-area{width:37%;min-width:180px}
+.progress-label{
+ display:flex;justify-content:space-between;
+ font-size:10px;margin-bottom:9px;
 }
-
-.progress-text span:last-child{color:var(--blue)}
-
-.progress-bar{
-  height:8px;
-  background:#26344a;
-  border-radius:20px;
-  overflow:hidden;
+.progress-label span:last-child{color:var(--blue)}
+.progress{height:8px;background:var(--panel2);border-radius:20px;overflow:hidden}
+.fill{
+ height:100%;width:0;
+ background:linear-gradient(90deg,var(--blue),var(--purple));
+ transition:.5s;
 }
-
-.progress-fill{
-  width:0;
-  height:100%;
-  background:linear-gradient(90deg,#087cff,#00d5ff);
-  border-radius:20px;
-  transition:.5s;
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.game{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;overflow:hidden;
+ transition:transform .4s,border-color .4s,box-shadow .4s;
+ transform-style:preserve-3d;
 }
-
-.games-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:20px;
+.game:hover{
+ transform:translateY(-8px) perspective(800px) rotateX(2deg);
+ border-color:var(--blue);
+ box-shadow:0 15px 35px var(--shadow);
 }
-
-.game-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  overflow:hidden;
-  transition:.35s;
+.art{
+ height:180px;display:grid;place-items:center;
+ position:relative;overflow:hidden;
 }
-
-.game-card:hover{
-  transform:translateY(-7px);
-  border-color:var(--blue);
-  box-shadow:0 12px 35px rgba(0,130,255,.12);
+.art:before{
+ content:"";position:absolute;width:190px;height:190px;
+ border:1px solid rgba(255,255,255,.18);
+ border-radius:50%;
+ animation:spin 15s linear infinite;
 }
-
-.game-art{
-  height:165px;
-  display:grid;
-  place-items:center;
-  position:relative;
-  overflow:hidden;
+.art:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(0deg,rgba(0,0,0,.35),transparent);
 }
-
-.game-art .art-icon{
-  font-size:78px;
-  filter:drop-shadow(0 10px 15px rgba(0,0,0,.5));
-  transition:.4s;
+@keyframes spin{to{transform:rotate(360deg)}}
+.art-icon{
+ z-index:2;font-size:78px;
+ filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));
+ transition:.4s;
 }
-
-.game-card:hover .art-icon{
-  transform:scale(1.17) rotate(-5deg);
+.game:hover .art-icon{transform:scale(1.2) rotate(-7deg)}
+.racing{background:radial-gradient(circle,#285d91,#091326)}
+.moto{background:radial-gradient(circle,#704329,#151020)}
+.football{background:radial-gradient(circle,#187b50,#09172a)}
+.zombie{background:radial-gradient(circle,#663443,#130d20)}
+.space{background:radial-gradient(circle,#344fa4,#080e25)}
+.game-label{
+ position:absolute;top:12px;left:12px;z-index:3;
+ padding:6px 10px;border-radius:5px;
+ background:rgba(0,0,0,.55);
+ color:#7deaff;font-size:9px;font-weight:900;
 }
-
-.racing{background:radial-gradient(circle,#214c70,#071323 75%)}
-.moto{background:radial-gradient(circle,#6d3b1b,#160e0b 75%)}
-.football{background:radial-gradient(circle,#176044,#071a13 75%)}
-.zombie{background:radial-gradient(circle,#4d2630,#120a13 75%)}
-.space{background:radial-gradient(circle,#263d7d,#080d20 75%)}
-
-.game-tag{
-  position:absolute;
-  top:12px;
-  left:12px;
-  background:rgba(0,0,0,.55);
-  color:var(--blue);
-  border:1px solid rgba(0,200,255,.3);
-  border-radius:5px;
-  padding:6px 9px;
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
 .game-info{padding:18px}
-
-.game-info h3{
-  font-size:16px;
-  margin-bottom:8px;
-}
-
-.game-info p{
-  font-size:11px;
-  line-height:1.6;
-  color:var(--muted);
-  min-height:35px;
-}
-
+.game-info h3{font-size:15px;margin-bottom:8px}
+.game-info p{font-size:11px;line-height:1.7;color:var(--muted);min-height:37px}
 .game-bottom{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:17px;
+ display:flex;justify-content:space-between;
+ align-items:center;margin-top:17px;
 }
-
-.game-type{
-  font-size:10px;
-  color:var(--muted);
+.game-type{font-size:9px;color:var(--muted)}
+.play{
+ padding:10px 14px;border:0;border-radius:6px;
+ background:linear-gradient(110deg,#00aeea,#7054e9);
+ color:white;font-size:10px;font-weight:900;
 }
-
-.play-btn{
-  background:linear-gradient(110deg,#00c8ff,#087cff);
-  color:#00111b;
-  border:0;
-  border-radius:6px;
-  padding:10px 16px;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
+.reward{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:20px;padding:28px;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;
 }
-
-.play-btn:hover{filter:brightness(1.2)}
-
-.reward-box{
-  background:
-  radial-gradient(circle at 90% 20%,rgba(0,150,255,.16),transparent 35%),
-  linear-gradient(120deg,#10213a,#091323);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:30px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:20px;
-}
-
-.reward-box h3{
-  font-family:Orbitron;
-  font-size:20px;
-}
-
-.reward-box p{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:10px;
-}
-
-.reward-icon{
-  font-size:55px;
-  animation:float 3s infinite;
-}
-
-.achievement-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:15px;
-}
-
+.reward h3{font-family:Orbitron;font-size:19px}
+.reward p{font-size:12px;color:var(--muted);margin:10px 0 18px}
+.reward-icon{font-size:58px;animation:float 3s infinite}
+.achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .achievement{
-  text-align:center;
-  padding:22px 10px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  opacity:.5;
-  transition:.3s;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;text-align:center;padding:22px 10px;
+ opacity:.48;transition:.3s;
 }
-
 .achievement.unlocked{
-  opacity:1;
-  border-color:#087cff;
-  background:linear-gradient(145deg,#102b48,#0b1425);
+ opacity:1;border-color:var(--blue);
+ box-shadow:0 0 20px var(--shadow);
 }
-
-.achievement .medal{font-size:32px;margin-bottom:12px}
-.achievement h4{font-size:12px}
+.achievement div{font-size:32px;margin-bottom:12px}
+.achievement h4{font-size:11px}
 .achievement p{font-size:10px;color:var(--muted);margin-top:7px}
-
-.news-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:17px;
-}
-
-.news-card{
-  padding:22px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-}
-
-.news-icon{font-size:28px;margin-bottom:16px}
-.news-card h3{font-size:14px;margin-bottom:9px}
-.news-card p{font-size:11px;color:var(--muted);line-height:1.7}
-
-.recent-list{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
+.recent{display:flex;flex-wrap:wrap;gap:12px}
 .recent-item{
-  padding:12px 17px;
-  background:#0c192b;
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-size:12px;
-  color:var(--muted);
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:8px;padding:12px 17px;
+ color:var(--muted);font-size:11px;
 }
-
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.news-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:22px;transition:.3s;
+}
+.news-card:hover{transform:translateY(-5px);border-color:var(--purple)}
+.news-card div{font-size:27px;margin-bottom:14px}
+.news-card h3{font-size:14px;margin-bottom:9px}
+.news-card p{font-size:11px;line-height:1.7;color:var(--muted)}
 footer{
-  margin-top:40px;
-  padding:35px 7%;
-  border-top:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  color:var(--muted);
-  font-size:11px;
+ padding:35px 7%;margin-top:35px;
+ border-top:1px solid var(--border);
+ display:flex;justify-content:space-between;
+ gap:15px;color:var(--muted);font-size:10px;
 }
-
-footer strong{
-  font-family:Orbitron;
-  color:var(--blue);
-  font-size:18px;
-}
-
+footer strong{font-family:Orbitron;color:var(--blue);font-size:19px}
 .toast{
-  position:fixed;
-  bottom:25px;
-  right:20px;
-  background:#10243a;
-  border:1px solid var(--blue);
-  color:white;
-  padding:14px 20px;
-  border-radius:9px;
-  font-size:12px;
-  z-index:500;
-  opacity:0;
-  transform:translateY(15px);
-  pointer-events:none;
-  transition:.3s;
+ position:fixed;right:20px;bottom:22px;z-index:300;
+ background:var(--panel);border:1px solid var(--blue);
+ border-radius:9px;padding:14px 20px;
+ font-size:12px;opacity:0;transform:translateY(15px);
+ pointer-events:none;transition:.3s;
+ box-shadow:0 10px 30px var(--shadow);
 }
-
-.toast.show{
-  opacity:1;
-  transform:translateY(0);
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:850px){
+ header{padding:0 4%}
+ nav{gap:13px}
+ nav a{font-size:9px}
+ .hero-art{width:260px;height:260px}
+ .core{width:160px;height:160px;font-size:75px}
+ .ring{width:220px;height:220px}
+ .ring.two{width:250px;height:250px}
+ .section{padding-left:5%;padding-right:5%}
 }
-
-@media(max-width:900px){
-  header{padding:0 4%}
-  nav{gap:13px}
-  nav a{font-size:10px}
-  .hero{padding-left:5%;padding-right:5%}
-  .hero-visual{width:250px;height:250px}
-  .orb{width:170px;height:170px}
-  .orb:before{font-size:75px}
-  .section{padding-left:5%;padding-right:5%}
-  .games-grid{grid-template-columns:repeat(2,1fr)}
-}
-
 @media(max-width:650px){
-  header{height:auto;min-height:70px;flex-wrap:wrap;padding:15px 5%;gap:13px}
-  .logo{font-size:21px}
-  nav{order:3;width:100%;overflow-x:auto;padding:5px 0 8px}
-  nav a{white-space:nowrap}
-  .hero{padding-top:55px;flex-direction:column;text-align:center}
-  .hero p{margin-left:auto;margin-right:auto}
-  .hero-visual{height:230px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .stat-card{padding:17px}
-  .profile-box{align-items:flex-start;flex-direction:column}
-  .progress-area{width:100%}
-  .games-grid{grid-template-columns:1fr}
-  .game-art{height:190px}
-  .achievement-grid{grid-template-columns:repeat(2,1fr)}
-  .news-grid{grid-template-columns:1fr}
-  .reward-box{padding:22px}
-  footer{flex-direction:column;text-align:center}
-  .secondary-btn{margin:10px 0 0}
+ header{height:auto;min-height:70px;flex-wrap:wrap;padding:14px 5%;gap:12px}
+ .logo{font-size:20px}
+ nav{order:3;width:100%;overflow-x:auto;padding:5px 0}
+ nav a{white-space:nowrap}
+ .hero{padding:55px 5%;flex-direction:column;text-align:center}
+ .hero p{margin-left:auto;margin-right:auto}
+ .hero-art{height:250px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .profile{flex-direction:column;align-items:flex-start}
+ .progress-area{width:100%}
+ .games{grid-template-columns:1fr}
+ .achievements{grid-template-columns:repeat(2,1fr)}
+ .news{grid-template-columns:1fr}
+ footer{flex-direction:column;text-align:center}
+ .secondary{margin:12px 0 0}
 }
 </style>
 </head>
 
 <body>
-
-<div class="background-glow glow-one"></div>
-<div class="background-glow glow-two"></div>
+<canvas id="particles"></canvas>
+<div class="ambient one"></div>
+<div class="ambient two"></div>
 
 <header>
-  <a href="#" class="logo">NEX<span>PLAY</span></a>
-
-  <nav>
-    <a href="#home">HOME</a>
-    <a href="#games">GAMES</a>
-    <a href="#profile">PROFILE</a>
-    <a href="#rewards">REWARDS</a>
-    <a href="#news">NEWS</a>
-  </nav>
-
-  <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊 SOUND ON</button>
+ <a href="#" class="logo">NEX<span>PLAY</span></a>
+ <nav>
+  <a href="#home">HOME</a>
+  <a href="#games">GAMES</a>
+  <a href="#profile">PROFILE</a>
+  <a href="#rewards">REWARDS</a>
+  <a href="#news">NEWS</a>
+ </nav>
+ <div class="header-actions">
+  <button class="action-btn" id="themeBtn" onclick="toggleTheme()">☀ LIGHT</button>
+  <button class="action-btn" id="soundBtn" onclick="toggleSound()">🔊 SOUND</button>
+ </div>
 </header>
 
-<main>
-
 <section class="hero" id="home">
-  <div class="hero-content">
-    <div class="eyebrow">WELCOME TO THE NEXT LEVEL</div>
-
-    <h1>PLAY BEYOND <span>LIMITS.</span></h1>
-
-    <p>
-      Enter the NEXPLAY gaming universe. Explore exciting games,
-      earn XP, unlock achievements and build your gaming journey.
-    </p>
-
-    <a href="#games" class="primary-btn" onclick="uiSound()">EXPLORE GAMES →</a>
-    <a href="#profile" class="secondary-btn" onclick="uiSound()">MY PROFILE</a>
-  </div>
-
-  <div class="hero-visual">
-    <div class="orb"></div>
-  </div>
+ <div class="hero-content">
+  <div class="eyebrow">✦ THE NEXT GENERATION GAMING PLATFORM</div>
+  <h1>PLAY BEYOND <span class="gradient-text">LIMITS.</span></h1>
+  <p>Discover new adventures. Race through streets, dominate the field, explore space and challenge yourself in the NEXPLAY gaming universe.</p>
+  <a href="#games" class="primary" onclick="uiSound()">EXPLORE GAMES →</a>
+  <a href="#profile" class="secondary" onclick="uiSound()">PLAYER PROFILE</a>
+ </div>
+ <div class="hero-art">
+  <div class="ring"></div>
+  <div class="ring two"></div>
+  <div class="ring three"></div>
+  <div class="core">N</div>
+ </div>
 </section>
 
-<section class="section" id="overview">
-  <div class="section-heading">
-    <div>
-      <h2>GAMING <span>OVERVIEW</span></h2>
-      <p>Your gaming progress at a glance.</p>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat-card">
-      <div class="stat-icon">⚡</div>
-      <h3 id="xpStat">0</h3>
-      <p>TOTAL XP</p>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">🏆</div>
-      <h3 id="levelStat">1</h3>
-      <p>PLAYER LEVEL</p>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">🎮</div>
-      <h3 id="playedStat">0</h3>
-      <p>GAMES PLAYED</p>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">⭐</div>
-      <h3 id="achievementStat">0</h3>
-      <p>ACHIEVEMENTS</p>
-    </div>
-  </div>
+<section class="section">
+ <div class="heading"><div><h2>GAMING <span>OVERVIEW</span></h2><p>Your gaming statistics.</p></div></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">⚡</div><h3 id="xpStat">0</h3><p>TOTAL XP</p></div>
+  <div class="stat"><div class="stat-icon">🏆</div><h3 id="levelStat">1</h3><p>PLAYER LEVEL</p></div>
+  <div class="stat"><div class="stat-icon">🎮</div><h3 id="playedStat">0</h3><p>GAMES PLAYED</p></div>
+  <div class="stat"><div class="stat-icon">⭐</div><h3 id="achievementStat">0</h3><p>ACHIEVEMENTS</p></div>
+ </div>
 </section>
 
 <section class="section" id="profile">
-  <div class="section-heading">
-    <div>
-      <h2>PLAYER <span>DASHBOARD</span></h2>
-      <p>Manage your gaming identity.</p>
-    </div>
+ <div class="heading"><div><h2>PLAYER <span>DASHBOARD</span></h2><p>Your gaming identity.</p></div></div>
+ <div class="profile">
+  <div class="profile-left">
+   <div class="avatar">👤</div>
+   <div>
+    <h3 id="playerName">NEX Player</h3>
+    <p id="playerLevel">LEVEL 1 PLAYER</p>
+    <input id="nameInput" maxlength="18" placeholder="Player name">
+    <button class="save" onclick="saveName()">SAVE</button>
+   </div>
   </div>
-
-  <div class="profile-box">
-    <div class="profile-left">
-      <div class="avatar">👤</div>
-      <div class="profile-info">
-        <h3 id="playerName">NEX Player</h3>
-        <p id="playerLevel">LEVEL 1 PLAYER</p>
-        <div>
-          <input class="name-input" id="nameInput" maxlength="18" placeholder="Enter player name">
-          <button class="save-btn" onclick="saveName()">SAVE</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="progress-area">
-      <div class="progress-text">
-        <span>LEVEL PROGRESS</span>
-        <span id="progressText">0 / 100 XP</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-    </div>
+  <div class="progress-area">
+   <div class="progress-label"><span>LEVEL PROGRESS</span><span id="progressText">0 / 100 XP</span></div>
+   <div class="progress"><div class="fill" id="progressFill"></div></div>
   </div>
+ </div>
 </section>
 
 <section class="section" id="games">
-  <div class="section-heading">
-    <div>
-      <h2>GAME <span>STORE</span></h2>
-      <p>Choose your next gaming adventure.</p>
-    </div>
-    <span style="color:#00c8ff;font-size:11px">05 GAMES AVAILABLE</span>
+ <div class="heading"><div><h2>FEATURED <span>GAMES</span></h2><p>Select your next adventure.</p></div><span style="color:var(--blue);font-size:10px">05 AVAILABLE</span></div>
+ <div class="games">
+
+  <div class="game">
+   <div class="art racing"><div class="game-label">RACING</div><div class="art-icon">🏎️</div></div>
+   <div class="game-info"><h3>Street Racing</h3><p>Feel the speed and take on the ultimate racing challenge.</p><div class="game-bottom"><span class="game-type">CAR • RACING</span><button class="play" onclick="playGame('street-racing.html','Street Racing')">PLAY NOW →</button></div></div>
   </div>
 
-  <div class="games-grid">
-
-    <div class="game-card">
-      <div class="game-art racing">
-        <span class="game-tag">RACING</span>
-        <span class="art-icon">🏎️</span>
-      </div>
-      <div class="game-info">
-        <h3>Street Racing</h3>
-        <p>Feel the speed and experience the racing action.</p>
-        <div class="game-bottom">
-          <span class="game-type">CAR • RACING</span>
-          <button class="play-btn" onclick="playGame('street-racing.html','Street Racing')">PLAY NOW →</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="game-card">
-      <div class="game-art moto">
-        <span class="game-tag">BIKE</span>
-        <span class="art-icon">🏍️</span>
-      </div>
-      <div class="game-info">
-        <h3>Moto Rider</h3>
-        <p>Take control and enjoy an exciting motorcycle ride.</p>
-        <div class="game-bottom">
-          <span class="game-type">BIKE • ACTION</span>
-          <button class="play-btn" onclick="playGame('moto-rider.html','Moto Rider')">PLAY NOW →</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="game-card">
-      <div class="game-art football">
-        <span class="game-tag">SPORTS</span>
-        <span class="art-icon">⚽</span>
-      </div>
-      <div class="game-info">
-        <h3>Football Stars</h3>
-        <p>Show your football skills and become a champion.</p>
-        <div class="game-bottom">
-          <span class="game-type">FOOTBALL • SPORTS</span>
-          <button class="play-btn" onclick="playGame('football-stars.html','Football Stars')">PLAY NOW →</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="game-card">
-      <div class="game-art zombie">
-        <span class="game-tag">SURVIVAL</span>
-        <span class="art-icon">🧟</span>
-      </div>
-      <div class="game-info">
-        <h3>Zombie Survival</h3>
-        <p>Test your survival skills in a mysterious world.</p>
-        <div class="game-bottom">
-          <span class="game-type">SURVIVAL • ACTION</span>
-          <button class="play-btn" onclick="playGame('zombie-survival.html','Zombie Survival')">PLAY NOW →</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="game-card">
-      <div class="game-art space">
-        <span class="game-tag">SPACE</span>
-        <span class="art-icon">🚀</span>
-      </div>
-      <div class="game-info">
-        <h3>Space Shooter</h3>
-        <p>Explore the galaxy in an exciting space adventure.</p>
-        <div class="game-bottom">
-          <span class="game-type">SPACE • SHOOTER</span>
-          <button class="play-btn" onclick="playGame('space-shooter.html','Space Shooter')">PLAY NOW →</button>
-        </div>
-      </div>
-    </div>
-
+  <div class="game">
+   <div class="art moto"><div class="game-label">BIKE</div><div class="art-icon">🏍️</div></div>
+   <div class="game-info"><h3>Moto Rider</h3><p>Take control and enjoy an exciting motorcycle ride.</p><div class="game-bottom"><span class="game-type">BIKE • ACTION</span><button class="play" onclick="playGame('moto-rider.html','Moto Rider')">PLAY NOW →</button></div></div>
   </div>
+
+  <div class="game">
+   <div class="art football"><div class="game-label">SPORTS</div><div class="art-icon">⚽</div></div>
+   <div class="game-info"><h3>Football Stars</h3><p>Show your skills and become a football champion.</p><div class="game-bottom"><span class="game-type">FOOTBALL • SPORTS</span><button class="play" onclick="playGame('football-stars.html','Football Stars')">PLAY NOW →</button></div></div>
+  </div>
+
+  <div class="game">
+   <div class="art zombie"><div class="game-label">SURVIVAL</div><div class="art-icon">🧟</div></div>
+   <div class="game-info"><h3>Zombie Survival</h3><p>Test your survival skills in a mysterious world.</p><div class="game-bottom"><span class="game-type">SURVIVAL • ACTION</span><button class="play" onclick="playGame('zombie-survival.html','Zombie Survival')">PLAY NOW →</button></div></div>
+  </div>
+
+  <div class="game">
+   <div class="art space"><div class="game-label">SPACE</div><div class="art-icon">🚀</div></div>
+   <div class="game-info"><h3>Space Shooter</h3><p>Explore the galaxy in an exciting space adventure.</p><div class="game-bottom"><span class="game-type">SPACE • SHOOTER</span><button class="play" onclick="playGame('space-shooter.html','Space Shooter')">PLAY NOW →</button></div></div>
+  </div>
+
+ </div>
 </section>
 
 <section class="section" id="rewards">
-  <div class="section-heading">
-    <div>
-      <h2>DAILY <span>REWARDS</span></h2>
-      <p>Collect your daily XP reward.</p>
-    </div>
-  </div>
-
-  <div class="reward-box">
-    <div>
-      <h3>🎁 DAILY LOGIN BONUS</h3>
-      <p>Claim your daily reward and earn 50 XP.</p>
-      <br>
-      <button class="primary-btn" id="rewardBtn" onclick="claimReward()">CLAIM +50 XP</button>
-    </div>
-    <div class="reward-icon">💎</div>
-  </div>
+ <div class="heading"><div><h2>DAILY <span>REWARDS</span></h2><p>Claim your daily bonus.</p></div></div>
+ <div class="reward">
+  <div><h3>🎁 DAILY LOGIN BONUS</h3><p>Collect your daily reward and earn 50 XP.</p><button class="primary" id="rewardBtn" onclick="claimReward()">CLAIM +50 XP</button></div>
+  <div class="reward-icon">💎</div>
+ </div>
 </section>
 
 <section class="section">
-  <div class="section-heading">
-    <div>
-      <h2>PLAYER <span>ACHIEVEMENTS</span></h2>
-      <p>Unlock achievements as you play.</p>
-    </div>
-  </div>
-
-  <div class="achievement-grid">
-    <div class="achievement" id="achFirst">
-      <div class="medal">🎮</div>
-      <h4>FIRST GAME</h4>
-      <p>Play your first game</p>
-    </div>
-
-    <div class="achievement" id="achDedicated">
-      <div class="medal">🔥</div>
-      <h4>DEDICATED</h4>
-      <p>Play 5 games</p>
-    </div>
-
-    <div class="achievement" id="achMaster">
-      <div class="medal">⚡</div>
-      <h4>XP MASTER</h4>
-      <p>Earn 200 XP</p>
-    </div>
-
-    <div class="achievement" id="achElite">
-      <div class="medal">👑</div>
-      <h4>ELITE PLAYER</h4>
-      <p>Reach level 5</p>
-    </div>
-  </div>
+ <div class="heading"><div><h2>ACHIEVEMENT <span>HALL</span></h2><p>Unlock your gaming milestones.</p></div></div>
+ <div class="achievements">
+  <div class="achievement" id="achFirst"><div>🎮</div><h4>FIRST GAME</h4><p>Play your first game</p></div>
+  <div class="achievement" id="achDedicated"><div>🔥</div><h4>DEDICATED</h4><p>Play 5 games</p></div>
+  <div class="achievement" id="achMaster"><div>⚡</div><h4>XP MASTER</h4><p>Earn 200 XP</p></div>
+  <div class="achievement" id="achElite"><div>👑</div><h4>ELITE PLAYER</h4><p>Reach level 5</p></div>
+ </div>
 </section>
 
 <section class="section">
-  <div class="section-heading">
-    <div>
-      <h2>RECENTLY <span>PLAYED</span></h2>
-      <p>Your recent gaming activity.</p>
-    </div>
-  </div>
-
-  <div class="recent-list" id="recentList">
-    <div class="recent-item">No games played yet.</div>
-  </div>
+ <div class="heading"><div><h2>RECENTLY <span>PLAYED</span></h2><p>Your recent gaming activity.</p></div></div>
+ <div class="recent" id="recentList"></div>
 </section>
 
 <section class="section" id="news">
-  <div class="section-heading">
-    <div>
-      <h2>GAMING <span>NEWS</span></h2>
-      <p>Latest updates from the NEXPLAY universe.</p>
-    </div>
-  </div>
-
-  <div class="news-grid">
-    <div class="news-card">
-      <div class="news-icon">🚀</div>
-      <h3>Welcome to NEXPLAY</h3>
-      <p>Your gaming destination is ready. Explore the game store and start your journey.</p>
-    </div>
-
-    <div class="news-card">
-      <div class="news-icon">🏆</div>
-      <h3>Level Up Your Profile</h3>
-      <p>Earn XP by playing games and collecting daily rewards to increase your player level.</p>
-    </div>
-
-    <div class="news-card">
-      <div class="news-icon">🎯</div>
-      <h3>Unlock Achievements</h3>
-      <p>Complete gaming milestones and unlock new achievements on your dashboard.</p>
-    </div>
-  </div>
+ <div class="heading"><div><h2>GAMING <span>NEWS</span></h2><p>Updates from the NEXPLAY universe.</p></div></div>
+ <div class="news">
+  <div class="news-card"><div>🚀</div><h3>Welcome to NEXPLAY</h3><p>Your gaming destination is ready. Explore the store and begin your adventure.</p></div>
+  <div class="news-card"><div>🏆</div><h3>Level Up</h3><p>Earn XP by playing games and collecting daily rewards.</p></div>
+  <div class="news-card"><div>🎯</div><h3>Unlock Achievements</h3><p>Complete gaming milestones and unlock achievements.</p></div>
+ </div>
 </section>
 
-</main>
-
 <footer>
-  <strong>NEXPLAY</strong>
-  <span>PLAY BEYOND LIMITS.</span>
-  <span>© 2026 NEXPLAY. ALL RIGHTS RESERVED.</span>
+ <strong>NEXPLAY</strong>
+ <span>PLAY BEYOND LIMITS.</span>
+ <span>© 2026 NEXPLAY. ALL RIGHTS RESERVED.</span>
 </footer>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* PLAYER DATA */
-
-const defaultData = {
-  name:"NEX Player",
-  xp:0,
-  played:0,
-  recent:[]
-};
-
-let data;
-
-try{
-  data = JSON.parse(localStorage.getItem("nexplayData")) || {...defaultData};
-}catch(error){
-  data = {...defaultData};
+/* THEME SYSTEM */
+function applyTheme(theme){
+ document.body.classList.toggle("light",theme==="light");
+ document.getElementById("themeBtn").textContent=theme==="light"?"☾ DARK":"☀ LIGHT";
+ localStorage.setItem("nexplayTheme",theme);
+ document.querySelector('meta[name="theme-color"]').content=theme==="light"?"#edf2fb":"#070b19";
 }
-
-let soundOn = localStorage.getItem("nexplaySound") !== "off";
-let audioContext = null;
-let lastAchievementCount = 0;
-
+function toggleTheme(){
+ const light=document.body.classList.contains("light");
+ applyTheme(light?"dark":"light");
+ uiSound();
+ toast(light?"Dark mode enabled":"Light mode enabled");
+}
+applyTheme(localStorage.getItem("nexplayTheme")||"dark");
 
 /* SOUND SYSTEM */
+let soundOn=localStorage.getItem("nexplaySound")!=="off";
+let audioContext=null;
+let lastAchievements=0;
 
-function getAudioContext(){
-  if(!audioContext){
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if(!AudioContextClass) return null;
-    audioContext = new AudioContextClass();
-  }
-
-  if(audioContext.state === "suspended"){
-    audioContext.resume();
-  }
-
-  return audioContext;
+function audio(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)return null;
+ if(!audioContext)audioContext=new C();
+ if(audioContext.state==="suspended")audioContext.resume();
+ return audioContext;
 }
-
-function playTone(frequency,duration,type="sine",volume=.035,delay=0){
-  if(!soundOn) return;
-
-  const ctx = getAudioContext();
-  if(!ctx) return;
-
-  const oscillator = ctx.createOscillator();
-  const gain = ctx.createGain();
-  const start = ctx.currentTime + delay;
-
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency,start);
-
-  gain.gain.setValueAtTime(0.0001,start);
-  gain.gain.exponentialRampToValueAtTime(volume,start+.015);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-
-  oscillator.connect(gain);
-  gain.connect(ctx.destination);
-
-  oscillator.start(start);
-  oscillator.stop(start+duration+.03);
+function tone(freq,duration=.12,delay=0,type="sine"){
+ if(!soundOn)return;
+ const ctx=audio();if(!ctx)return;
+ const osc=ctx.createOscillator();
+ const gain=ctx.createGain();
+ const start=ctx.currentTime+delay;
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,start);
+ gain.gain.setValueAtTime(.0001,start);
+ gain.gain.exponentialRampToValueAtTime(.035,start+.015);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.start(start);osc.stop(start+duration+.03);
 }
-
-function uiSound(){
-  playTone(650,.08,"sine",.025);
-}
-
-function gameSound(){
-  playTone(380,.12,"triangle",.035);
-  playTone(580,.16,"triangle",.035,.1);
-  playTone(850,.2,"sine",.025,.2);
-}
-
-function rewardSound(){
-  playTone(520,.13,"sine",.04);
-  playTone(660,.13,"sine",.04,.13);
-  playTone(790,.16,"sine",.04,.26);
-  playTone(1050,.25,"sine",.035,.4);
-}
-
-function achievementSound(){
-  playTone(440,.13,"triangle",.04);
-  playTone(660,.13,"triangle",.04,.13);
-  playTone(880,.25,"sine",.04,.26);
-}
-
+function uiSound(){tone(650,.08)}
+function gameSound(){tone(380,.12);tone(580,.15,.12);tone(850,.18,.24)}
+function rewardSound(){tone(520,.13);tone(660,.13,.14);tone(790,.16,.28);tone(1050,.22,.42)}
+function achievementSound(){tone(440,.13);tone(660,.13,.14);tone(880,.23,.28)}
 function toggleSound(){
-  soundOn = !soundOn;
-  localStorage.setItem("nexplaySound",soundOn ? "on" : "off");
-  updateSoundButton();
-
-  if(soundOn){
-    uiSound();
-    showToast("Sound effects enabled 🔊");
-  }else{
-    showToast("Sound effects disabled 🔇");
-  }
+ soundOn=!soundOn;
+ localStorage.setItem("nexplaySound",soundOn?"on":"off");
+ updateSound();
+ if(soundOn){uiSound();toast("Sound effects enabled 🔊")}
+ else toast("Sound effects disabled 🔇");
+}
+function updateSound(){
+ document.getElementById("soundBtn").textContent=soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
 }
 
-function updateSoundButton(){
-  const btn = document.getElementById("soundBtn");
-  if(!btn) return;
-  btn.textContent = soundOn ? "🔊 SOUND ON" : "🔇 SOUND OFF";
-}
+/* PLAYER DATA */
+const defaults={name:"NEX Player",xp:0,played:0,recent:[]};
+let data;
+try{data=JSON.parse(localStorage.getItem("nexplayData"))||{...defaults};}
+catch(e){data={...defaults};}
+data.name=data.name||defaults.name;
+data.xp=Number(data.xp)||0;
+data.played=Number(data.played)||0;
+data.recent=Array.isArray(data.recent)?data.recent:[];
 
-
-/* GAME PROGRESS */
-
-function level(){
-  return Math.floor(data.xp/100)+1;
-}
-
+function level(){return Math.floor(data.xp/100)+1}
 function achievements(){
-  let count = 0;
-
-  if(data.played>=1) count++;
-  if(data.played>=5) count++;
-  if(data.xp>=200) count++;
-  if(level()>=5) count++;
-
-  return count;
+ return Number(data.played>=1)+Number(data.played>=5)+Number(data.xp>=200)+Number(level()>=5);
 }
-
 function save(){
-  localStorage.setItem("nexplayData",JSON.stringify(data));
-  updateUI();
-
-  const currentAchievements = achievements();
-
-  if(currentAchievements > lastAchievementCount){
-    achievementSound();
-    showToast("Achievement unlocked! 🏆");
-  }
-
-  lastAchievementCount = currentAchievements;
+ localStorage.setItem("nexplayData",JSON.stringify(data));
+ updateUI();
+ const count=achievements();
+ if(count>lastAchievements){
+  achievementSound();
+  toast("Achievement unlocked! 🏆");
+ }
+ lastAchievements=count;
 }
-
 function updateUI(){
-  const currentLevel = level();
-  const progress = data.xp % 100;
-
-  document.getElementById("xpStat").textContent = data.xp;
-  document.getElementById("levelStat").textContent = currentLevel;
-  document.getElementById("playedStat").textContent = data.played;
-  document.getElementById("achievementStat").textContent = achievements();
-
-  document.getElementById("playerName").textContent = data.name;
-  document.getElementById("playerLevel").textContent = "LEVEL " + currentLevel + " PLAYER";
-
-  document.getElementById("progressText").textContent = progress + " / 100 XP";
-  document.getElementById("progressFill").style.width = progress + "%";
-
-  document.getElementById("nameInput").value = data.name;
-
-  document.getElementById("achFirst").classList.toggle("unlocked",data.played>=1);
-  document.getElementById("achDedicated").classList.toggle("unlocked",data.played>=5);
-  document.getElementById("achMaster").classList.toggle("unlocked",data.xp>=200);
-  document.getElementById("achElite").classList.toggle("unlocked",currentLevel>=5);
-
-  renderRecent();
+ const l=level(),p=data.xp%100;
+ document.getElementById("xpStat").textContent=data.xp;
+ document.getElementById("levelStat").textContent=l;
+ document.getElementById("playedStat").textContent=data.played;
+ document.getElementById("achievementStat").textContent=achievements();
+ document.getElementById("playerName").textContent=data.name;
+ document.getElementById("playerLevel").textContent="LEVEL "+l+" PLAYER";
+ document.getElementById("nameInput").value=data.name;
+ document.getElementById("progressText").textContent=p+" / 100 XP";
+ document.getElementById("progressFill").style.width=p+"%";
+ document.getElementById("achFirst").classList.toggle("unlocked",data.played>=1);
+ document.getElementById("achDedicated").classList.toggle("unlocked",data.played>=5);
+ document.getElementById("achMaster").classList.toggle("unlocked",data.xp>=200);
+ document.getElementById("achElite").classList.toggle("unlocked",l>=5);
+ renderRecent();
 }
-
 function renderRecent(){
-  const list = document.getElementById("recentList");
-
-  if(!data.recent || data.recent.length===0){
-    list.innerHTML='<div class="recent-item">No games played yet.</div>';
-    return;
-  }
-
-  list.innerHTML = "";
-
-  data.recent.forEach(name=>{
-    const item = document.createElement("div");
-    item.className = "recent-item";
-    item.textContent = "🎮 " + name;
-    list.appendChild(item);
-  });
+ const list=document.getElementById("recentList");
+ list.innerHTML="";
+ if(!data.recent.length){
+  list.innerHTML='<div class="recent-item">No games played yet.</div>';
+  return;
+ }
+ data.recent.forEach(name=>{
+  const item=document.createElement("div");
+  item.className="recent-item";
+  item.textContent="🎮 "+name;
+  list.appendChild(item);
+ });
 }
-
-function showToast(message){
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(window.toastTimer);
-
-  window.toastTimer = setTimeout(()=>{
-    toast.classList.remove("show");
-  },2600);
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.classList.remove("show"),2500);
 }
-
 function saveName(){
-  const input = document.getElementById("nameInput");
-  const name = input.value.trim();
-
-  if(!name){
-    showToast("Please enter a player name.");
-    uiSound();
-    return;
-  }
-
-  data.name = name.slice(0,18);
-  save();
-  uiSound();
-  showToast("Player profile updated!");
+ const name=document.getElementById("nameInput").value.trim();
+ if(!name){toast("Enter a player name.");uiSound();return;}
+ data.name=name.slice(0,18);
+ save();uiSound();toast("Profile updated!");
 }
-
 function playGame(url,name){
-  gameSound();
-
-  data.xp += 10;
-  data.played += 1;
-
-  data.recent = data.recent || [];
-  data.recent = [name,...data.recent.filter(item=>item!==name)].slice(0,5);
-
-  save();
-  showToast("Launching " + name + "...");
-
-  setTimeout(()=>{
-    window.location.href = url;
-  },250);
+ gameSound();
+ data.xp+=10;
+ data.played++;
+ data.recent=[name,...data.recent.filter(x=>x!==name)].slice(0,5);
+ save();
+ toast("Launching "+name+"...");
+ setTimeout(()=>location.href=url,250);
 }
-
 function claimReward(){
-  const today = new Date().toLocaleDateString("en-CA");
-  const lastClaim = localStorage.getItem("nexplayLastReward");
-
-  if(lastClaim===today){
-    showToast("Daily reward already claimed!");
-    uiSound();
-    return;
-  }
-
-  data.xp += 50;
-  localStorage.setItem("nexplayLastReward",today);
-
-  save();
-  rewardSound();
-
-  showToast("Congratulations! +50 XP earned!");
-
-  document.getElementById("rewardBtn").textContent = "CLAIMED ✓";
-  document.getElementById("rewardBtn").disabled = true;
-  document.getElementById("rewardBtn").style.opacity = ".6";
+ const today=new Date().toLocaleDateString("en-CA");
+ if(localStorage.getItem("nexplayLastReward")===today){
+  toast("Daily reward already claimed!");
+  uiSound();return;
+ }
+ data.xp+=50;
+ localStorage.setItem("nexplayLastReward",today);
+ save();rewardSound();toast("Congratulations! +50 XP");
+ const btn=document.getElementById("rewardBtn");
+ btn.textContent="CLAIMED ✓";
+ btn.disabled=true;
+ btn.style.opacity=".6";
 }
-
-function updateDailyButton(){
-  const today = new Date().toLocaleDateString("en-CA");
-  const lastClaim = localStorage.getItem("nexplayLastReward");
-
-  if(lastClaim===today){
-    const btn = document.getElementById("rewardBtn");
-    btn.textContent = "CLAIMED ✓";
-    btn.disabled = true;
-    btn.style.opacity = ".6";
-  }
+function initReward(){
+ const today=new Date().toLocaleDateString("en-CA");
+ if(localStorage.getItem("nexplayLastReward")===today){
+  const btn=document.getElementById("rewardBtn");
+  btn.textContent="CLAIMED ✓";
+  btn.disabled=true;btn.style.opacity=".6";
+ }
 }
+lastAchievements=achievements();
+updateUI();updateSound();initReward();
 
-
-/* INITIALIZE */
-
-lastAchievementCount = achievements();
-updateUI();
-updateSoundButton();
-updateDailyButton();
-
-document.querySelectorAll("nav a").forEach(link=>{
-  link.addEventListener("click",uiSound);
-});
-
+/* ANIMATED PARTICLES */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+let particles=[];
+let width=0,height=0;
+function resize(){
+ width=canvas.width=innerWidth;
+ height=canvas.height=innerHeight;
+ particles=Array.from({length:55},()=>({
+  x:Math.random()*width,
+  y:Math.random()*height,
+  r:Math.random()*1.6+.4,
+  speed:Math.random()*.35+.12
+ }));
+}
+function animate(){
+ ctx.clearRect(0,0,width,height);
+ particles.forEach(p=>{
+  p.y-=p.speed;
+  if(p.y<0){p.y=height;p.x=Math.random()*width;}
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fillStyle=document.body.classList.contains("light")?"rgba(30,120,190,.25)":"rgba(80,190,255,.5)";
+  ctx.fill();
+ });
+ requestAnimationFrame(animate);
+}
+resize();animate();
+window.addEventListener("resize",resize);
+document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",uiSound));
 </script>
-
 </body>
 </html>

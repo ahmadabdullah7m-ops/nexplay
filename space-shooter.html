@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Shooter - NEXPLAY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
+header{padding:16px;background:#101222;border-bottom:1px solid #252b48}header a{color:#43e8ff;text-decoration:none;font-weight:bold}
+h1{color:#43e8ff;margin:22px 0 8px}p{color:#bbb;margin:8px 12px 16px}
+canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#080d25;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px}
+button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:13px 20px;font-weight:bold;font-size:15px;touch-action:none}
+#message{min-height:24px;color:#ffcf70}
+</style>
+</head>
+<body>
+<header><a href="index.html">🎮 NEXPLAY</a></header>
+<h1>SPACE SHOOTER</h1>
+<p>Move your spaceship, shoot the asteroids and protect your ship!</p>
+<canvas id="game" width="420" height="600"></canvas>
+<div id="message">Tap START to begin. Use LEFT / RIGHT and FIRE.</div>
+<div class="controls">
+<button id="left">◀ LEFT</button><button id="fire">✦ FIRE</button>
+<button id="right">RIGHT ▶</button><button id="start">START / RESTART</button>
+</div>
+<p>Keyboard: ← → to move, SPACE to fire</p>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),msg=document.getElementById('message');
+let ship,rocks,shots,score,running,last,spawn,keys={};
+function reset(){ship={x:210,y:530};rocks=[];shots=[];score=0;running=true;last=0;spawn=0;msg.textContent='Destroy the asteroids and avoid collisions!';requestAnimationFrame(loop)}
+function drawShip(){ctx.fillStyle='#43e8ff';ctx.beginPath();ctx.moveTo(ship.x,ship.y-20);ctx.lineTo(ship.x-17,ship.y+17);ctx.lineTo(ship.x,ship.y+9);ctx.lineTo(ship.x+17,ship.y+17);ctx.closePath();ctx.fill()}
+function loop(t){
+ if(!running)return;const dt=Math.min((t-last)/16||1,2);last=t;
+ ctx.fillStyle='#080d25';ctx.fillRect(0,0,420,600);
+ ctx.fillStyle='#fff';for(let i=0;i<45;i++){let sx=(i*97)%420,sy=(i*53+Math.floor(t/35))%600;ctx.fillRect(sx,sy,2,2)}
+ if(keys.left)ship.x-=5*dt;if(keys.right)ship.x+=5*dt;ship.x=Math.max(20,Math.min(400,ship.x));
+ spawn+=dt;if(spawn>38){rocks.push({x:15+Math.random()*390,y:-20,r:12+Math.random()*12,s:2+Math.random()*2});spawn=0}
+ rocks.forEach(r=>r.y+=r.s*dt);shots.forEach(b=>b.y-=8*dt);
+ for(let i=rocks.length-1;i>=0;i--){let r=rocks[i],hit=false;for(let j=shots.length-1;j>=0;j--){let b=shots[j];if(Math.hypot(r.x-b.x,r.y-b.y)<r.r+5){rocks.splice(i,1);shots.splice(j,1);score+=10;hit=true;break}}
+ if(!hit&&Math.hypot(r.x-ship.x,r.y-ship.y)<r.r+14){running=false;msg.textContent='Game over! Score: '+score+'. Tap restart to play again.'}}
+ rocks=rocks.filter(r=>r.y<630);shots=shots.filter(b=>b.y>-10);
+ ctx.fillStyle='#ffb45e';rocks.forEach(r=>{ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#a8f5ff';shots.forEach(b=>ctx.fillRect(b.x-3,b.y-9,6,14));drawShip();
+ ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText('SCORE: '+score,14,28);
+ if(running)requestAnimationFrame(loop)
+}
+function shoot(){if(running)shots.push({x:ship.x,y:ship.y-20})}
+document.getElementById('start').onclick=reset;
+function hold(id,k){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
+hold('left','left');hold('right','right');document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.code==='Space'){e.preventDefault();shoot()}});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
+ctx.fillStyle='white';ctx.font='bold 23px Arial';ctx.fillText('SPACE SHOOTER',105,275);ctx.font='16px Arial';ctx.fillText('Press START to launch',128,310);
+</script>
+</body>
+</html>

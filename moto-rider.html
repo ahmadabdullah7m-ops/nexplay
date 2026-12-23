@@ -2,96 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NEXPLAY — Moto Rider</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEXPLAY | 3D Moto Rider</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080914;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-#game{position:relative;width:min(100vw,520px);height:min(100dvh,900px);margin:auto;overflow:hidden;background:#10172b}
-canvas{width:100%;height:100%;display:block}
-.hud{position:absolute;top:0;left:0;right:0;padding:18px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000}
-.brand{font-size:12px;letter-spacing:3px;color:#38e8ff;font-weight:900}.sub{font-size:11px;color:#aab2d0;margin-top:5px}
-.scorebox{text-align:right}.scorebox small{font-size:10px;letter-spacing:2px;color:#aab2d0}.score{font-size:25px;font-weight:900}
-#pause{position:absolute;right:18px;top:76px;width:42px;height:42px;min-width:0;padding:0;border-radius:12px;background:#18223d;color:white;border:1px solid #ffffff44}
-#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(#080b1c44,#080b1cdd)}
-.panel{width:100%;max-width:360px;text-align:center;padding:28px 22px;border:1px solid #38e8ff55;border-radius:24px;background:#0c1228eF;box-shadow:0 0 45px #38e8ff18}
-.tag{font-size:11px;letter-spacing:4px;color:#38e8ff;font-weight:bold}h1{font-size:38px;line-height:1;margin:13px 0;font-style:italic}
-.panel p{font-size:14px;color:#b7bfd8;line-height:1.5;margin:0 0 20px}
-button{border:0;border-radius:13px;background:linear-gradient(100deg,#38e8ff,#8af5ff);color:#07101a;font-weight:900;letter-spacing:1px;padding:15px 28px;min-width:180px;font-size:15px}
-button:active{transform:scale(.97)}
-.hint{font-size:11px!important;color:#8792b3!important;margin:16px 0 0!important}
-.controls{position:absolute;bottom:22px;left:0;right:0;padding:0 24px;display:flex;justify-content:space-between;pointer-events:none}
-.control{pointer-events:auto;min-width:0;width:76px;height:64px;padding:0;border-radius:18px;background:#101a35bb;color:white;border:1px solid #ffffff44;font-size:25px;touch-action:none}
-.hidden{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101d;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:3}
+.stat{background:rgba(5,13,25,.78);border:1px solid rgba(93,180,255,.28);border-radius:12px;padding:9px 13px;min-width:86px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
+.stat small{display:block;color:#8fb8dc;font-size:10px;letter-spacing:1.4px;font-weight:bold}.stat strong{font-size:20px}
+#brand{position:fixed;top:95px;left:16px;color:#a9c8e5;font-size:11px;letter-spacing:3px;z-index:3;text-shadow:0 2px 5px #000}
+#controls{position:fixed;left:0;right:0;bottom:22px;display:flex;justify-content:space-between;align-items:end;padding:0 22px;z-index:4}
+.pad{display:flex;gap:12px}.control{width:68px;height:68px;border-radius:50%;border:1px solid #7dc4ff88;background:linear-gradient(145deg,#173b5eec,#07182de8);color:white;font-size:27px;font-weight:bold;box-shadow:0 7px 22px #0008;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+#nitro{width:76px;height:76px;border-color:#ffbd5688;background:linear-gradient(145deg,#80501fee,#291b10ee);font-size:13px;letter-spacing:1px}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#06101a88,#06101acc);z-index:5;padding:22px}
+.panel{width:min(440px,100%);text-align:center;padding:30px 22px;border:1px solid #65baff55;border-radius:22px;background:rgba(7,19,34,.92);box-shadow:0 20px 70px #000a}
+.logo{font-size:12px;letter-spacing:5px;color:#6dc2ff;font-weight:bold}.panel h1{font-size:clamp(30px,8vw,46px);margin:12px 0 8px;line-height:1.05}.panel p{color:#b6c9dc;line-height:1.6;font-size:14px}
+#start{border:0;border-radius:12px;padding:15px 30px;margin-top:12px;background:linear-gradient(90deg,#1687e8,#20b8d4);color:white;font-size:15px;font-weight:bold;letter-spacing:1px;box-shadow:0 8px 25px #1687e855}
+.hint{font-size:11px!important;color:#83a8c8!important;margin-top:18px}
+#toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);font-size:13px;color:#d9efff;z-index:2;pointer-events:none}
+@media(max-width:420px){.stat{min-width:75px;padding:8px 10px}.stat strong{font-size:18px}.control{width:62px;height:62px}#nitro{width:70px;height:70px}}
 </style>
 </head>
 <body>
-<div id="game">
-<canvas id="c"></canvas>
-<div class="hud">
- <div><div class="brand">NEXPLAY / ARCADE</div><div class="sub">MOTO RIDER</div></div>
- <div class="scorebox"><small>SCORE</small><div class="score" id="score">00000</div></div>
+<div id="game"></div>
+<div id="hud">
+ <div class="stat"><small>DISTANCE</small><strong id="distance">0 m</strong></div>
+ <div class="stat"><small>SPEED</small><strong><span id="speed">0</span> <small style="display:inline">KM/H</small></strong></div>
+ <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
 </div>
-<button id="pause" class="hidden">Ⅱ</button>
-<div id="overlay"><div class="panel">
- <div class="tag">NEXPLAY ORIGINAL</div>
- <h1 id="title">MOTO<br>RIDER</h1>
- <p id="message">Ride through the highway, dodge traffic and build your high score.</p>
- <button id="start">START RIDE</button>
- <p class="hint">Use ◀ ▶ buttons or keyboard arrow keys</p>
-</div></div>
-<div class="controls">
- <button class="control" id="left">◀</button><button class="control" id="right">▶</button>
+<div id="brand">NEXPLAY / 3D MOTO RIDER</div>
+<div id="toast"></div>
+<div id="controls">
+ <div class="pad"><button class="control" id="left" aria-label="Left">◀</button><button class="control" id="right" aria-label="Right">▶</button></div>
+ <button class="control" id="nitro">NITRO</button>
 </div>
+<div id="overlay">
+ <div class="panel">
+  <div class="logo">NEXPLAY ORIGINAL</div>
+  <h1 id="heading">3D MOTO<br>RIDER</h1>
+  <p id="message">Ride through the highway, avoid traffic and collect the highest score. Use the left and right controls to steer.</p>
+  <button id="start">START RIDE</button>
+  <p class="hint">MOBILE: use buttons · PC: Arrow keys / A-D · Nitro: Space</p>
+ </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
-const c=document.getElementById('c'),x=c.getContext('2d'),overlay=document.getElementById('overlay'),title=document.getElementById('title'),message=document.getElementById('message'),start=document.getElementById('start'),pause=document.getElementById('pause'),scoreText=document.getElementById('score');
-let W,H,dpr=1,player={lane:1,x:0,y:0,target:1},traffic=[],score=0,speed=5,spawn=0,offset=0,running=false,paused=false,last=0,raf=0;
-const lanes=[.32,.5,.68];
-function resize(){let r=document.getElementById('game').getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);player.y=H*.75;player.x=W*lanes[player.lane]}
-addEventListener('resize',resize);resize();
-function rr(a,b,w,h,r,col){x.fillStyle=col;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
-function bike(px,py){
- x.save();x.translate(px,py);
- // wheels
- x.fillStyle='#080a12';x.beginPath();x.ellipse(0,22,9,17,0,0,Math.PI*2);x.fill();
- x.beginPath();x.ellipse(0,-21,8,14,0,0,Math.PI*2);x.fill();
- x.strokeStyle='#a7b7d9';x.lineWidth=3;x.beginPath();x.moveTo(0,22);x.lineTo(-9,-9);x.lineTo(0,-21);x.stroke();
- // body and rider
- rr(-9,-13,18,30,7,'#05c9ed');rr(-6,-8,12,17,5,'#092b43');
- x.fillStyle='#1b2030';x.beginPath();x.arc(0,-25,10,0,Math.PI*2);x.fill();
- x.fillStyle='#38e8ff';x.beginPath();x.arc(0,-27,7,0,Math.PI*2);x.fill();
- x.fillStyle='#fff3b0';x.fillRect(-3,24,6,4);
- x.shadowColor='#38e8ff';x.shadowBlur=18;x.strokeStyle='#8af5ff';x.lineWidth=1.5;x.strokeRect(-10,-15,20,32);
- x.restore()
+const root=document.getElementById('game');
+const overlay=document.getElementById('overlay'), startBtn=document.getElementById('start');
+const distanceEl=document.getElementById('distance'),speedEl=document.getElementById('speed'),scoreEl=document.getElementById('score');
+if(!window.THREE){document.getElementById('message').textContent='3D engine load nahi hua. Internet connection check karke page reload karein.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc5e8);scene.fog=new THREE.Fog(0x8fc5e8,45,190);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,350);camera.position.set(0,5.8,10.5);
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f5ff,0x51613e,2.0));
+const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const roadMat=mat(0x303844),lineMat=mat(0xf4f7f8),grassMat=mat(0x4f8b52),darkMat=mat(0x18212b),rubberMat=mat(0x101318),bikeRed=mat(0xe52b38,.38,.25),chrome=mat(0xb8c6d2,.28,.75),skin=mat(0xd7a47b),jacket=mat(0x172d4a),helmetMat=mat(0xf2a52c,.25,.35);
+const plane=new THREE.Mesh(new THREE.PlaneGeometry(400,400),grassMat);plane.rotation.x=-Math.PI/2;plane.position.y=-.12;scene.add(plane);
+const road=new THREE.Mesh(new THREE.BoxGeometry(10,.18,300),roadMat);road.position.set(0,0,-90);road.receiveShadow=true;scene.add(road);
+for(let x of [-5.15,5.15]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,300),lineMat);edge.position.set(x,.12,-90);scene.add(edge);}
+const dashes=[];for(let z=-230;z<20;z+=9){const d=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,3.8),lineMat);d.position.set(0,.12,z);scene.add(d);dashes.push(d);}
+const roadside=[];
+function tree(x,z){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.3,7),mat(0x765136));trunk.position.y=.65;g.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(.85,2.2,7),mat(0x236d45));crown.position.y=2.25;g.add(crown);g.position.set(x,0,z);scene.add(g);roadside.push(g);}
+for(let z=-225;z<15;z+=12){tree(-7.5,z);tree(7.5,z-5);}
+function makeBike(){
+ const g=new THREE.Group();
+ function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;}
+ function wheel(z){const w=new THREE.Mesh(new THREE.TorusGeometry(.43,.12,10,22),rubberMat);w.rotation.y=Math.PI/2;w.position.set(0,.52,z);w.castShadow=true;g.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.22,12),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub);}
+ wheel(-1.05);wheel(1.0);
+ box(.22,.22,1.5,chrome,0,.85,0);box(.58,.4,.85,bikeRed,0,1.15,-.05);
+ box(.55,.14,.5,darkMat,0,1.42,-.38);
+ const handle=box(.95,.09,.12,chrome,0,1.52,.75);handle.rotation.z=.08;
+ const fork1=box(.07,.85,.08,chrome,-.18,.9,.83);fork1.rotation.x=-.2;
+ const fork2=box(.07,.85,.08,chrome,.18,.9,.83);fork2.rotation.x=-.2;
+ const body=box(.48,.75,.42,jacket,0,1.85,-.05);body.rotation.x=-.22;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.set(0,2.45,.22);g.add(head);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),helmetMat);helmet.scale.set(1, .85,1);helmet.position.set(0,2.55,.18);g.add(helmet);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.08),darkMat);visor.position.set(0,2.53,.52);g.add(visor);
+ const leg1=box(.16,.75,.16,darkMat,-.22,1.05,-.35);leg1.rotation.x=-.4;
+ const leg2=box(.16,.75,.16,darkMat,.22,1.05,-.35);leg2.rotation.x=-.4;
+ return g;
 }
-function car(px,py,color){x.save();x.translate(px,py);x.fillStyle='#0008';x.beginPath();x.ellipse(0,8,24,36,0,0,Math.PI*2);x.fill();rr(-19,-34,38,68,9,color);rr(-13,-24,26,18,5,'#aabbd5');rr(-13,7,26,15,4,'#222b40');x.fillStyle='#ffe5a0';x.fillRect(-14,-31,7,4);x.fillRect(7,-31,7,4);x.fillStyle='#ff355e';x.fillRect(-14,28,7,4);x.fillRect(7,28,7,4);x.restore()}
-function road(){
- let top=H*.17,l=W*.18,r=W*.82;
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#111b39');g.addColorStop(1,'#080d1a');x.fillStyle=g;x.fillRect(0,0,W,H);
- for(let i=0;i<15;i++){let bx=i*W/14,bh=22+(i*31%70);x.fillStyle='#17213b';x.fillRect(bx,top-bh,W/19,bh)}
- x.fillStyle='#151c30';x.beginPath();x.moveTo(l,top);x.lineTo(r,top);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();
- x.fillStyle='#b8c9e8';x.globalAlpha=.5;x.fillRect(l,top,3,H-top);x.fillRect(r-3,top,3,H-top);x.globalAlpha=1;
- offset=(offset+speed*.12)%(58);
- for(let i=1;i<=2;i++){let lx=W*(.18+i*.213);for(let y=top-58+offset;y<H;y+=58){x.fillStyle='#8794b3';x.fillRect(lx-2,y,4,29)}}
- for(let i=0;i<8;i++){let y=top+((i*115+offset*2)%(H-top));x.fillStyle=i%2?'#38e8ff':'#ff3d9a';x.fillRect(l-12,y,3,15);x.fillRect(r+9,y,3,15)}
+const bike=makeBike();bike.position.set(0,0,3);scene.add(bike);
+const traffic=[];const lanes=[-3,0,3];
+function makeCar(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.65,.65,2.7),mat(color,.4,.25));body.position.y=.65;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.62,1.25),mat(0x9ec7d8,.25,.15));cabin.position.set(0,1.22,-.12);g.add(cabin);for(let x of [-.86,.86])for(let z of [-.82,.82]){const w=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.55),rubberMat);w.position.set(x,.42,z);g.add(w);}for(let x of [-.48,.48]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.25,.16,.05),mat(0xffe6a0));lamp.position.set(x,.72,1.37);g.add(lamp);}return g;}
+let spawnTimer=0,playing=false,gameOver=false,elapsed=0,distance=0,score=0,speed=90,nitro=false,steer=0;
+function spawnTraffic(){const lane=lanes[Math.floor(Math.random()*lanes.length)];const car=makeCar([0x2877c7,0xe7e7e7,0xd94b3f,0x30343c,0xe0b33e][Math.floor(Math.random()*5)]);car.position.set(lane,0,-125);scene.add(car);traffic.push(car);}
+function reset(){traffic.forEach(c=>scene.remove(c));traffic.length=0;bike.position.x=0;bike.rotation.z=0;elapsed=0;distance=0;score=0;speed=90;spawnTimer=0;gameOver=false;playing=true;nitro=false;overlay.style.display='none';}
+function endGame(){playing=false;gameOver=true;document.getElementById('heading').innerHTML='RIDE OVER';document.getElementById('message').textContent='Distance: '+Math.floor(distance)+' m · Score: '+score+'. Try again and beat your best ride!';startBtn.textContent='RIDE AGAIN';overlay.style.display='flex';}
+function steerTo(v){steer=v;}
+const held={};addEventListener('keydown',e=>{held[e.key.toLowerCase()]=true;if(['arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.code==='Space')nitro=true;});addEventListener('keyup',e=>{held[e.key.toLowerCase()]=false;if(e.code==='Space')nitro=false;});
+function bindHold(id,down,up){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up();}));}
+bindHold('left',()=>steerTo(-1),()=>{if(steer===-1)steerTo(0)});bindHold('right',()=>steerTo(1),()=>{if(steer===1)steerTo(0)});bindHold('nitro',()=>nitro=true,()=>nitro=false);
+startBtn.addEventListener('click',reset);
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(playing){
+  elapsed+=dt;const left=held.arrowleft||held.a,right=held.arrowright||held.d;let dir=(right?1:0)-(left?1:0);if(steer!==0)dir=steer;
+  bike.position.x=THREE.MathUtils.clamp(bike.position.x+dir*7*dt,-3.7,3.7);bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-dir*.22,.12);
+  speed=nitro?155:105;distance+=speed*dt/3.6;score=Math.floor(distance*2);
+  const move=speed/3.6*dt;
+  dashes.forEach(d=>{d.position.z+=move*2.2;if(d.position.z>10)d.position.z-=252;});
+  roadside.forEach(t=>{t.position.z+=move;if(t.position.z>12)t.position.z-=240;});
+  spawnTimer-=dt;if(spawnTimer<=0){spawnTraffic();spawnTimer=.95+Math.random()*.55;}
+  for(let i=traffic.length-1;i>=0;i--){const c=traffic[i];c.position.z+=move*(c.position.z>3?.4:1);if(c.position.z>12){scene.remove(c);traffic.splice(i,1);score+=25;continue;}
+   if(Math.abs(c.position.z-bike.position.z)<1.65&&Math.abs(c.position.x-bike.position.x)<1.25){endGame();break;}
+  }
+  distanceEl.textContent=Math.floor(distance)+' m';speedEl.textContent=Math.floor(speed);scoreEl.textContent=score;
+ }
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,bike.position.x*.28,.045);camera.lookAt(bike.position.x*.25,1,-5);
+ renderer.render(scene,camera);
 }
-function draw(){x.clearRect(0,0,W,H);road();traffic.forEach(t=>car(t.x,t.y,t.color));bike(player.x,player.y)}
-function spawnCar(){let lane=Math.floor(Math.random()*3),colors=['#ff477e','#ffb13b','#9c79ff','#55d68b'];traffic.push({lane,x:W*lanes[lane],y:-90,color:colors[Math.floor(Math.random()*colors.length)]})}
-function finish(){running=false;cancelAnimationFrame(raf);pause.classList.add('hidden');title.innerHTML='RIDE<br>OVER';message.textContent='Your score: '+score+'. Ready for another ride?';start.textContent='RIDE AGAIN';overlay.classList.remove('hidden')}
-function frame(now){if(!running||paused)return;let dt=Math.min((now-last)/16.67||1,2);last=now;speed=Math.min(12,5+score/450);spawn+=dt;if(spawn>Math.max(35,82-score/30)){spawn=0;spawnCar()}
- player.x+=(W*lanes[player.target]-player.x)*Math.min(1,.22*dt);
- traffic.forEach(t=>t.y+=speed*dt*1.6);traffic=traffic.filter(t=>t.y<H+90);
- for(let t of traffic){if(Math.abs(t.x-player.x)<31&&Math.abs(t.y-player.y)<58){draw();finish();return}}
- score+=Math.round(dt*1.5);scoreText.textContent=String(score).padStart(5,'0');draw();raf=requestAnimationFrame(frame)}
-function move(d){if(!running||paused)return;player.target=Math.max(0,Math.min(2,player.target+d));player.lane=player.target}
-document.getElementById('left').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
-document.getElementById('right').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key===' '&&running)togglePause()});
-function togglePause(){if(!running)return;paused=!paused;if(paused){cancelAnimationFrame(raf);pause.textContent='▶';title.textContent='PAUSED';message.textContent='Your ride is paused.';start.textContent='RESUME';overlay.classList.remove('hidden')}else{overlay.classList.add('hidden');pause.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(frame)}}
-pause.addEventListener('click',togglePause);
-start.addEventListener('click',()=>{if(paused){paused=false;overlay.classList.add('hidden');pause.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(frame);return}score=0;speed=5;spawn=0;traffic=[];player.lane=1;player.target=1;player.x=W*.5;player.y=H*.75;scoreText.textContent='00000';overlay.classList.add('hidden');pause.classList.remove('hidden');running=true;paused=false;last=performance.now();raf=requestAnimationFrame(frame)});
-draw();
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 })();
 </script>
 </body>

@@ -4,140 +4,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexPlay - Gaming Hub</title>
+<title>NEXPLAY - Play Beyond Limits</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial;text-align:center}
-header{padding:30px 15px;background:#111a30}
-h1{color:#38bdf8;font-size:38px;margin:0}
-header p{color:#aab8cc}
-h2{margin:28px 0}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px;max-width:1000px;margin:auto}
-.card{background:#17233c;padding:25px;border-radius:15px;border:1px solid #293957}
-.card h3{font-size:21px}
-.card p{color:#aab8cc}
-button{background:#2563eb;color:white;border:0;padding:12px 24px;border-radius:8px;font-weight:bold;cursor:pointer}
-button:hover{background:#38bdf8;color:#07111f}
-#gameArea{display:none;padding:25px}
-canvas{background:#050a14;max-width:100%;border:2px solid #38bdf8}
-#gameArea button{margin:5px}
-footer{padding:25px;color:#8794aa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090910;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292334}
+.logo{font-size:25px;font-weight:900;color:#ae8aff}
+nav a{color:#ddd;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#39205e,#090910 75%)}
+.hero h1{font-size:clamp(32px,8vw,55px);margin-bottom:14px}
+.hero span{color:#b58aff}
+.hero p{color:#aaa;line-height:1.6}
+.search{max-width:440px;margin:25px auto 0}
+.search input{width:100%;padding:15px;background:#171522;color:white;border:1px solid #493565;border-radius:10px;font-size:15px}
+main{max-width:1100px;margin:auto;padding:30px 6%}
+h2{font-size:23px;margin-bottom:20px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{background:#191722;color:#ccc;border:1px solid #393344;padding:10px 15px;border-radius:20px}
+.filters .active{background:#8955d9;color:white}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.card{background:#171621;border:1px solid #30283c;border-radius:13px;overflow:hidden}
+.art{height:115px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#392052,#171a30)}
+.card h3{font-size:16px;padding:12px 10px 5px}
+.card p{font-size:12px;color:#aaa;padding:0 10px}
+.card button{margin:12px 10px;width:calc(100% - 20px);padding:11px;background:#8752d9;color:white;border:0;border-radius:8px;font-weight:bold}
+#playbox{display:none;margin-top:30px;padding:22px;background:#171621;border:1px solid #493565;border-radius:15px;text-align:center}
+#playbox p{color:#aaa;margin:12px 0}
+#tap{padding:20px 35px;background:#8752d9;color:white;border:0;border-radius:10px;font-size:20px}
+#close{padding:10px 18px;background:#333;color:white;border:0;border-radius:8px;margin-top:15px}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;margin-top:35px}
+@media(max-width:400px){nav a{margin-left:7px;font-size:12px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-<h1>NEXPLAY</h1>
-<p>PLAY • ENJOY • REPEAT</p>
+<div class="logo">🎮 NEXPLAY</div>
+<nav><a href="#home">Home</a><a href="#games">Games</a></nav>
 </header>
-<h2>Choose Your Game</h2>
-<div class="games" id="games">
-<div class="card"><h3>🐍 Snake Game</h3><p>Classic snake challenge</p><button onclick="start('snake')">PLAY NOW</button></div>
-<div class="card"><h3>⭕ Tic Tac Toe</h3><p>Play against a friend</p><button onclick="start('tic')">PLAY NOW</button></div>
-<div class="card"><h3>🧠 Memory Cards</h3><p>Test your memory</p><button onclick="start('memory')">PLAY NOW</button></div>
-<div class="card"><h3>✊ Rock Paper Scissors</h3><p>Beat the computer</p><button onclick="start('rps')">PLAY NOW</button></div>
-<div class="card"><h3>🔢 2048 Puzzle</h3><p>Join numbers to reach 2048</p><button onclick="start('2048')">PLAY NOW</button></div>
+
+<section class="hero" id="home">
+<h1>PLAY BEYOND <span>LIMITS</span></h1>
+<p>Discover games. Challenge yourself. Enjoy the experience.</p>
+<div class="search">
+<input id="search" placeholder="Search games..." oninput="render()">
 </div>
-<div id="gameArea">
-<h2 id="gameTitle"></h2>
-<div id="gameContent"></div>
-<br>
-<button onclick="home()">BACK TO GAMES</button>
+</section>
+
+<main id="games">
+<h2>Explore Games</h2>
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Action',this)">Action</button>
+<button onclick="filter('Racing',this)">Racing</button>
+<button onclick="filter('Puzzle',this)">Puzzle</button>
 </div>
-<footer>© 2026 NEXPLAY | All Rights Reserved</footer>
+<div class="games" id="gamesList"></div>
+
+<div id="playbox">
+<h2 id="gameTitle">Tap Rush</h2>
+<p id="instructions">Tap as quickly as possible in 10 seconds!</p>
+<h2 id="score">Score: 0</h2>
+<p id="timer">Press Start to play</p>
+<button id="tap" onclick="hit()" disabled>TAP!</button>
+<br><button id="close" onclick="closeGame()">Close Game</button>
+<button id="close" onclick="startGame()">Start Game</button>
+</div>
+</main>
+
+<footer>© 2026 NEXPLAY | PLAY BEYOND LIMITS</footer>
+
 <script>
-let timer;
-function home(){
-clearInterval(timer);
-document.getElementById('games').style.display='grid';
-document.getElementById('gameArea').style.display='none';
+const games=[
+{name:"Tap Rush",cat:"Action",emoji:"⚡",desc:"Test your speed"},
+{name:"Speed Racer",cat:"Racing",emoji:"🏎️",desc:"Racing adventure"},
+{name:"Brain Puzzle",cat:"Puzzle",emoji:"🧩",desc:"Test your mind"},
+{name:"Space Quest",cat:"Action",emoji:"🚀",desc:"Explore space"},
+{name:"Drift Master",cat:"Racing",emoji:"🏁",desc:"Master the track"},
+{name:"Color Match",cat:"Puzzle",emoji:"🎨",desc:"Match the colours"}
+];
+let category="All",score=0,time=10,interval;
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("gamesList").innerHTML=games.filter(g=>(category==="All"||g.cat===category)&&g.name.toLowerCase().includes(q)).map(g=>`
+<div class="card">
+<div class="art">${g.emoji}</div>
+<h3>${g.name}</h3><p>${g.desc}</p>
+<button onclick="openGame('${g.name}')">PLAY NOW →</button>
+</div>`).join("")||"<p>No games found.</p>";
 }
-function start(g){
-clearInterval(timer);
-document.getElementById('games').style.display='none';
-document.getElementById('gameArea').style.display='block';
-let c=document.getElementById('gameContent');
-let t=document.getElementById('gameTitle');
-c.innerHTML='';
-if(g==='snake')snake(c,t);
-if(g==='tic')tic(c,t);
-if(g==='memory')memory(c,t);
-if(g==='rps')rps(c,t);
-if(g==='2048')puzzle(c,t);
+function filter(c,b){
+category=c;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");render();
 }
-function snake(c,t){
-t.textContent='Snake Game';
-c.innerHTML='<canvas id="board" width="320" height="320"></canvas><p>Use arrow keys to move</p>';
-let cv=document.getElementById('board'),x=cv.getContext('2d'),s=[{x:160,y:160}],d={x:20,y:0},f={x:60,y:60},score=0;
-document.onkeydown=e=>{
-if(e.key==='ArrowUp'&&d.y===0)d={x:0,y:-20};
-if(e.key==='ArrowDown'&&d.y===0)d={x:0,y:20};
-if(e.key==='ArrowLeft'&&d.x===0)d={x:-20,y:0};
-if(e.key==='ArrowRight'&&d.x===0)d={x:20,y:0};
-};
-function draw(){
-let h={x:s[0].x+d.x,y:s[0].y+d.y};
-if(h.x<0||h.y<0||h.x>=320||h.y>=320||s.some(a=>a.x===h.x&&a.y===h.y)){clearInterval(timer);alert('Game Over! Score: '+score);return}
-s.unshift(h);
-if(h.x===f.x&&h.y===f.y){score++;f={x:Math.floor(Math.random()*16)*20,y:Math.floor(Math.random()*16)*20};}else s.pop();
-x.fillStyle='#050a14';x.fillRect(0,0,320,320);
-x.fillStyle='#38bdf8';s.forEach(a=>x.fillRect(a.x,a.y,18,18));
-x.fillStyle='red';x.fillRect(f.x,f.y,18,18);
+function openGame(name){
+document.getElementById("playbox").style.display="block";
+document.getElementById("gameTitle").textContent=name;
+document.getElementById("instructions").textContent=name==="Tap Rush"?"Tap as quickly as possible in 10 seconds!":"This game is coming soon. Try Tap Rush!";
+document.getElementById("playbox").scrollIntoView({behavior:"smooth"});
+document.getElementById("tap").disabled=name!=="Tap Rush";
 }
-timer=setInterval(draw,140);
+function startGame(){
+clearInterval(interval);score=0;time=10;
+document.getElementById("score").textContent="Score: 0";
+document.getElementById("timer").textContent="Time: 10s";
+document.getElementById("tap").disabled=false;
+interval=setInterval(()=>{
+time--;
+document.getElementById("timer").textContent="Time: "+time+"s";
+if(time<=0){
+clearInterval(interval);
+document.getElementById("tap").disabled=true;
+document.getElementById("timer").textContent="Time's up! Final score: "+score;
 }
-function tic(c,t){
-t.textContent='Tic Tac Toe';
-let a=Array(9).fill(''),turn='X';
-c.innerHTML='<h3 id="status">Player X turn</h3><div id="cells" style="display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center"></div><button onclick="start(\'tic\')">Restart</button>';
-let box=document.getElementById('cells');
-function draw(){
-box.innerHTML='';
-a.forEach((v,i)=>{let b=document.createElement('button');b.style.height='80px';b.style.fontSize='30px';b.textContent=v;b.onclick=()=>{if(a[i]||winner())return;a[i]=turn;turn=turn==='X'?'O':'X';draw();};box.appendChild(b)});
-let w=winner();document.getElementById('status').textContent=w?'Winner: '+w:a.every(Boolean)?'Draw':'Player '+turn+' turn';
+},1000);
 }
-function winner(){for(let q of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(a[q[0]]&&a[q[0]]===a[q[1]]&&a[q[1]]===a[q[2]])return a[q[0]];return null}
-draw();
+function hit(){
+if(time>0){score++;document.getElementById("score").textContent="Score: "+score;}
 }
-function memory(c,t){
-t.textContent='Memory Cards';
-let a=['🍎','🚀','🎮','⭐','🍎','🚀','🎮','⭐'].sort(()=>Math.random()-.5),open=[],done=[];
-c.innerHTML='<p>Find all matching pairs</p><div id="cards" style="display:grid;grid-template-columns:repeat(4,65px);gap:8px;justify-content:center"></div>';
-let box=document.getElementById('cards');
-function draw(){box.innerHTML='';a.forEach((v,i)=>{let b=document.createElement('button');b.style.height='65px';b.textContent=done.includes(i)||open.includes(i)?v:'?';b.onclick=()=>{if(open.length===2||done.includes(i)||open.includes(i))return;open.push(i);if(open.length===2){if(a[open[0]]===a[open[1]]){done.push(...open);open=[];}else setTimeout(()=>{open=[];draw()},700);}draw();};box.appendChild(b)});}
-draw();
+function closeGame(){
+clearInterval(interval);
+document.getElementById("playbox").style.display="none";
 }
-function rps(c,t){
-t.textContent='Rock Paper Scissors';
-c.innerHTML='<p>Choose your move</p><button onclick="playR(\'Rock\')">✊ Rock</button><button onclick="playR(\'Paper\')">✋ Paper</button><button onclick="playR(\'Scissors\')">✌️ Scissors</button><h3 id="result"></h3>';
-}
-function playR(v){
-let a=['Rock','Paper','Scissors'],b=a[Math.floor(Math.random()*3)],r=v===b?'Draw!':(v==='Rock'&&b==='Scissors'||v==='Paper'&&b==='Rock'||v==='Scissors'&&b==='Paper')?'You win!':'Computer wins!';
-document.getElementById('result').textContent='You: '+v+' | Computer: '+b+' — '+r;
-}
-function puzzle(c,t){
-t.textContent='2048 Puzzle';
-let a=Array(16).fill(0);
-function add(){let e=a.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(e.length)a[e[Math.floor(Math.random()*e.length)]]=2;}
-add();add();
-c.innerHTML='<h3>Use arrow keys to play</h3><div id="grid" style="display:grid;grid-template-columns:repeat(4,65px);gap:5px;justify-content:center"></div><h3 id="score"></h3>';
-let box=document.getElementById('grid');
-function draw(){box.innerHTML='';a.forEach(v=>{let d=document.createElement('div');d.style.cssText='background:#293957;height:65px;display:grid;place-items:center;font-size:20px;border-radius:6px';d.textContent=v||'';box.appendChild(d)});}
-function move(dir){
-let old=a.join(',');
-for(let k=0;k<4;k++){
-let ids=Array.from({length:4},(_,i)=>dir==='left'||dir==='right'?k*4+i:i*4+k);
-if(dir==='right'||dir==='down')ids.reverse();
-let vals=ids.map(i=>a[i]).filter(Boolean),out=[];
-for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);i++;}else out.push(vals[i]);}
-ids.forEach((id,i)=>a[id]=out[i]||0);
-}
-if(old!==a.join(','))add();
-draw();
-}
-document.onkeydown=e=>{let d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d)move(d);};
-draw();
-}
+render();
 </script>
 </body>
 </html>
+
 

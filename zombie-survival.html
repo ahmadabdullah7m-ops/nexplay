@@ -1,82 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXPLAY - Zombie Escape</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEXPLAY | 3D Zombie Survival</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080914;color:#fff;font-family:Arial,sans-serif;text-align:center}
-header{padding:16px;background:#101222;border-bottom:1px solid #252b48}
-header a{color:#43e8ff;text-decoration:none;font-weight:bold}
-h1{margin:22px 0 8px;color:#43e8ff}p{color:#bbb;margin:8px 12px 18px}
-canvas{display:block;width:min(94vw,420px);height:auto;margin:12px auto;background:#17251e;border:2px solid #43e8ff;border-radius:12px;touch-action:none}
-.controls{display:flex;justify-content:center;gap:14px;margin:14px}
-button{background:#43e8ff;color:#080914;border:0;border-radius:9px;padding:13px 22px;font-weight:bold;font-size:16px}
-#message{min-height:24px;color:#ffcf70}
-</style>
-</head>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09120f;color:#fff;font-family:Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}.stat{background:#07130edb;border:1px solid #83c99a55;border-radius:12px;padding:9px 12px;min-width:82px}.stat small{display:block;color:#9ec9a8;font-size:10px;letter-spacing:1.3px}.stat strong{font-size:20px}
+#brand{position:fixed;top:94px;left:16px;z-index:2;color:#b6d3bc;font-size:11px;letter-spacing:3px;text-shadow:0 2px 5px #000}
+#controls{position:fixed;bottom:22px;left:0;right:0;padding:0 22px;display:flex;justify-content:space-between;z-index:3}.pad{display:flex;gap:12px}.ctl{width:66px;height:66px;border-radius:50%;border:1px solid #9ed9a877;background:linear-gradient(145deg,#28583c,#10251b);color:#fff;font-size:26px;font-weight:bold;box-shadow:0 6px 20px #0008;user-select:none}
+#overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:#06100caa}.panel{width:min(440px,100%);text-align:center;padding:30px 22px;border-radius:22px;border:1px solid #86c99a66;background:#0b1c14f2;box-shadow:0 20px 70px #000b}.logo{font-size:12px;letter-spacing:5px;color:#9ce0ae;font-weight:bold}.panel h1{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:13px 0 8px}.panel p{color:#c0d4c5;font-size:14px;line-height:1.6}#start{border:0;border-radius:12px;padding:15px 30px;margin-top:12px;background:linear-gradient(90deg,#278a4a,#79b83f);color:#fff;font-weight:bold;font-size:15px;letter-spacing:1px}.hint{font-size:11px!important;color:#9fbea7!important;margin-top:17px}
+@media(max-width:400px){.stat{min-width:72px;padding:8px}.ctl{width:60px;height:60px}}
+</style></head>
 <body>
-<header><a href="index.html">🎮 NEXPLAY</a></header>
-<h1>ZOMBIE ESCAPE</h1>
-<p>Dodge the zombies and survive as long as you can!</p>
-<canvas id="game" width="420" height="600"></canvas>
-<div id="message">Tap START to play. Move left and right to avoid zombies.</div>
-<div class="controls">
-<button id="left">◀ LEFT</button>
-<button id="start">START / RESTART</button>
-<button id="right">RIGHT ▶</button>
-</div>
-<p>Keyboard: ← → or A / D</p>
+<div id="game"></div>
+<div id="hud"><div class="stat"><small>SURVIVAL</small><strong id="time">0 s</strong></div><div class="stat"><small>SAFE SCORE</small><strong id="score">0</strong></div><div class="stat"><small>THREATS</small><strong id="count">0</strong></div></div>
+<div id="brand">NEXPLAY / 3D SURVIVAL</div>
+<div id="controls"><div class="pad"><button class="ctl" id="left">◀</button><button class="ctl" id="right">▶</button></div><div class="pad"><button class="ctl" id="up">▲</button><button class="ctl" id="down">▼</button></div></div>
+<div id="overlay"><div class="panel"><div class="logo">NEXPLAY ORIGINAL</div><h1 id="heading">3D ZOMBIE<br>SURVIVAL</h1><p id="message">Explore the abandoned forest road and avoid the wandering zombies. Stay moving and survive as long as you can.</p><button id="start">START SURVIVING</button><p class="hint">MOBILE: use direction buttons · PC: Arrow keys / WASD</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const msg=document.getElementById('message');
-let player, zombies, score, running, last, spawn, keys={};
-function reset(){
- player={x:210,y:520,w:34,h:42,speed:5};
- zombies=[];score=0;running=true;last=0;spawn=0;
- msg.textContent='Stay alert! Avoid the zombies.';
- requestAnimationFrame(loop);
-}
-function drawPlayer(){
- ctx.fillStyle='#43e8ff';ctx.fillRect(player.x-player.w/2,player.y-player.h/2,player.w,player.h);
- ctx.fillStyle='#08202a';ctx.fillRect(player.x-9,player.y-8,5,5);ctx.fillRect(player.x+4,player.y-8,5,5);
-}
-function drawZombie(z){
- ctx.fillStyle='#a7d36b';ctx.fillRect(z.x-16,z.y-18,32,36);
- ctx.fillStyle='#25351b';ctx.fillRect(z.x-9,z.y-7,5,5);ctx.fillRect(z.x+4,z.y-7,5,5);
- ctx.fillStyle='#d9e8b5';ctx.fillRect(z.x-5,z.y+8,10,3);
-}
-function loop(t){
- if(!running)return;
- const dt=Math.min((t-last)/16||1,2);last=t;
- ctx.clearRect(0,0,420,600);
- ctx.strokeStyle='#304a38';ctx.lineWidth=2;
- for(let y=0;y<600;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(420,y);ctx.stroke()}
- if(keys.left)player.x-=player.speed*dt;
- if(keys.right)player.x+=player.speed*dt;
- player.x=Math.max(22,Math.min(398,player.x));
- spawn+=dt;
- if(spawn>48){zombies.push({x:30+Math.random()*360,y:-25,speed:2+Math.random()*1.8});spawn=0}
- zombies.forEach(z=>z.y+=z.speed*dt);
- zombies=zombies.filter(z=>z.y<630);
- for(const z of zombies){
-  if(Math.abs(z.x-player.x)<29 && Math.abs(z.y-player.y)<35){
-   running=false;msg.textContent='Game over! Your score: '+score+'. Tap restart to try again.';break;
-  }
- }
- score+=Math.floor(dt);
- zombies.forEach(drawZombie);drawPlayer();
- ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText('SCORE: '+score,14,28);
- if(running)requestAnimationFrame(loop);
-}
-function setKey(k,v){if(k==='ArrowLeft'||k==='a'||k==='A')keys.left=v;if(k==='ArrowRight'||k==='d'||k==='D')keys.right=v}
-document.addEventListener('keydown',e=>{setKey(e.key,true);if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
-document.addEventListener('keyup',e=>setKey(e.key,false));
-function hold(btn,key){btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>keys[key]=false))}
-hold(document.getElementById('left'),'left');hold(document.getElementById('right'),'right');
-document.getElementById('start').onclick=reset;
-ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('ZOMBIE ESCAPE',112,280);
-ctx.font='16px Arial';ctx.fillText('Press START to begin',130,315);
-</script>
-</body>
-</html>
+(()=>{
+const root=document.getElementById('game'),overlay=document.getElementById('overlay'),start=document.getElementById('start');
+if(!window.THREE){document.getElementById('message').textContent='3D engine load nahi hua. Internet check karke reload karein.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x718477);scene.fog=new THREE.Fog(0x718477,24,105);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);camera.position.set(0,8,13);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8e8dc,0x354333,2));const sun=new THREE.DirectionalLight(0xffe5c0,2);sun.position.set(-8,15,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,220),mat(0x38543a));ground.rotation.x=-Math.PI/2;ground.position.z=-45;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.BoxGeometry(12,.12,180),mat(0x454b47));road.position.set(0,.02,-48);scene.add(road);
+for(let x of [-5.8,5.8]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,180),mat(0xb9bca9));edge.position.set(x,.12,-48);scene.add(edge);}
+const pathMarks=[];for(let z=-130;z<12;z+=10){let m=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,4),mat(0xc8c8ae));m.position.set(0,.11,z);scene.add(m);pathMarks.push(m);}
+const trees=[];function tree(x,z){const g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,7),mat(0x57432e));trunk.position.y=1.1;g.add(trunk);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.ConeGeometry(1.1-i*.17,2.6,7),mat(i===0?0x254a32:0x315b3b));crown.position.y=2.6+i*.65;g.add(crown);}g.position.set(x,0,z);scene.add(g);trees.push(g);}
+for(let z=-130;z<10;z+=9){tree(-9-Math.random()*3,z);tree(9+Math.random()*3,z-4);}
+function human(color=0x9d9b78,isZombie=false){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.38),mat(color));torso.position.y=1.35;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(isZombie?0x718b69:0xc99670));head.position.y=2;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),mat(isZombie?0x28352b:0x302a25));hair.scale.set(1,.45,1);hair.position.y=2.18;g.add(hair);for(let x of [-.4,.4]){let arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.2),mat(color));arm.position.set(x,1.36,.05);arm.rotation.z=x*.5;g.add(arm);let leg=new THREE.Mesh(new THREE.BoxGeometry(.22,.75,.24),mat(0x27352d));leg.position.set(x*.48,.42,0);g.add(leg);}if(isZombie){const eyeMat=new THREE.MeshBasicMaterial({color:0xd6e8a2});for(let x of [-.11,.11]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);eye.position.set(x,2.02,.255);g.add(eye);}}return g;}
+const player=human(0x2e5573,false);player.position.set(0,0,4);scene.add(player);
+const zombies=[];function spawn(){let z=human([0x738568,0x8a9274,0x687c60][Math.floor(Math.random()*3)],true);z.position.set((Math.random()*2-1)*5.1,0,-90-Math.random()*18);scene.add(z);zombies.push(z);}
+let running=false,elapsed=0,score=0,spawnClock=0,move={left:false,right:false,up:false,down:false};
+function bind(id,k){let e=document.getElementById(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();move[k]=true;});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,ev=>{ev.preventDefault();move[k]=false;}));}
+bind('left','left');bind('right','right');bind('up','up');bind('down','down');
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function reset(){zombies.forEach(z=>scene.remove(z));zombies.length=0;player.position.set(0,0,4);elapsed=0;score=0;spawnClock=0;running=true;overlay.style.display='none';}
+function finish(){running=false;document.getElementById('heading').innerHTML='SURVIVAL ENDED';document.getElementById('message').textContent='You survived '+Math.floor(elapsed)+' seconds and earned '+score+' points. Try again!';start.textContent='PLAY AGAIN';overlay.style.display='flex';}
+start.addEventListener('click',reset);
+let last=performance.now();function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.04);last=now;
+if(running){elapsed+=dt;let dx=(move.right||keys.arrowright||keys.d?1:0)-(move.left||keys.arrowleft||keys.a?1:0);let dz=(move.down||keys.arrowdown||keys.s?1:0)-(move.up||keys.arrowup||keys.w?1:0);player.position.x=THREE.MathUtils.clamp(player.position.x+dx*6*dt,-5,5);player.position.z=THREE.MathUtils.clamp(player.position.z+dz*5*dt,-2,9);player.rotation.y=THREE.MathUtils.lerp(player.rotation.y,-dx*.25,.12);
+const speed=10+Math.min(elapsed*.18,5);pathMarks.forEach(m=>{m.position.z+=speed*dt;if(m.position.z>12)m.position.z-=145;});trees.forEach(t=>{t.position.z+=speed*dt;if(t.position.z>15)t.position.z-=145;});
+spawnClock-=dt;if(spawnClock<=0){spawn();spawnClock=Math.max(.75,1.8-elapsed*.008);}
+for(let i=zombies.length-1;i>=0;i--){let z=zombies[i];let toward=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z);let dist=toward.length();if(dist>0.001)toward.normalize();z.position.x+=toward.x*1.2*dt;z.position.z+=speed*.45*dt+toward.z*1.2*dt;z.rotation.y=Math.atan2(toward.x,toward.z);if(dist<1.15){finish();break;}if(z.position.z>14){scene.remove(z);zombies.splice(i,1);}}
+score=Math.floor(elapsed*10);document.getElementById('time').textContent=Math.floor(elapsed)+' s';document.getElementById('score').textContent=score;document.getElementById('count').textContent=zombies.length;}
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.35,.05);camera.lookAt(player.position.x*.25,1,0);renderer.render(scene,camera);}
+requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

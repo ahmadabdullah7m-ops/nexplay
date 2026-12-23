@@ -7,19 +7,20 @@
 <title>NEXPLAY - Play Beyond Limits</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#090910;color:#fff;font-family:Arial,sans-serif}
+body{background:#090910;color:white;font-family:Arial,sans-serif}
 header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292334}
 .logo{font-size:25px;font-weight:900;color:#ae8aff}
 nav a{color:#ddd;text-decoration:none;margin-left:15px;font-size:14px}
 .hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#39205e,#090910 75%)}
 .hero h1{font-size:clamp(32px,8vw,55px);margin-bottom:14px}
 .hero span{color:#b58aff}
-.hero p{color:#aaa;line-height:1.6}
+.hero p{color:#aaa;line-height:1.6;margin-top:10px}
 .search{max-width:440px;margin:25px auto 0}
 .search input{width:100%;padding:15px;background:#171522;color:white;border:1px solid #493565;border-radius:10px;font-size:15px}
 main{max-width:1100px;margin:auto;padding:30px 6%}
 h2{font-size:23px;margin-bottom:20px}
 .filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+button{cursor:pointer}
 .filters button{background:#191722;color:#ccc;border:1px solid #393344;padding:10px 15px;border-radius:20px}
 .filters .active{background:#8955d9;color:white}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
@@ -27,16 +28,25 @@ h2{font-size:23px;margin-bottom:20px}
 .art{height:115px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#392052,#171a30)}
 .card h3{font-size:16px;padding:12px 10px 5px}
 .card p{font-size:12px;color:#aaa;padding:0 10px}
-.card button{margin:12px 10px;width:calc(100% - 20px);padding:11px;background:#8752d9;color:white;border:0;border-radius:8px;font-weight:bold}
+.playbtn,.action{margin:12px 10px;width:calc(100% - 20px);padding:11px;background:#8752d9;color:white;border:0;border-radius:8px;font-weight:bold}
 #playbox{display:none;margin-top:30px;padding:22px;background:#171621;border:1px solid #493565;border-radius:15px;text-align:center}
 #playbox p{color:#aaa;margin:12px 0}
-#tap{padding:20px 35px;background:#8752d9;color:white;border:0;border-radius:10px;font-size:20px}
+#gameContent{margin:20px auto;max-width:500px}
+.gamebutton{padding:13px 18px;background:#8752d9;color:white;border:0;border-radius:9px;margin:5px;font-size:16px}
 #close{padding:10px 18px;background:#333;color:white;border:0;border-radius:8px;margin-top:15px}
+#score,#timer{margin:12px}
+.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:15px auto}
+.gamegrid button{height:75px;background:#302344;border:1px solid #68499a;border-radius:10px;color:white;font-size:28px}
+.track{background:#252334;padding:12px;border-radius:12px;max-width:300px;margin:auto}
+.lanes{display:flex;justify-content:space-around;gap:8px}
+.lane{width:31%;height:120px;background:#11121c;border:1px dashed #777;display:flex;align-items:center;justify-content:center;font-size:30px}
+.controls{margin:12px}
 footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;margin-top:35px}
 @media(max-width:400px){nav a{margin-left:7px;font-size:12px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">🎮 NEXPLAY</div>
 <nav><a href="#home">Home</a><a href="#games">Games</a></nav>
@@ -61,13 +71,12 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;ma
 <div class="games" id="gamesList"></div>
 
 <div id="playbox">
-<h2 id="gameTitle">Tap Rush</h2>
-<p id="instructions">Tap as quickly as possible in 10 seconds!</p>
-<h2 id="score">Score: 0</h2>
-<p id="timer">Press Start to play</p>
-<button id="tap" onclick="hit()" disabled>TAP!</button>
-<br><button id="close" onclick="closeGame()">Close Game</button>
-<button id="close" onclick="startGame()">Start Game</button>
+<h2 id="gameTitle"></h2>
+<p id="instructions"></p>
+<h2 id="score"></h2>
+<p id="timer"></p>
+<div id="gameContent"></div>
+<button id="close" onclick="closeGame()">← Back to Games</button>
 </div>
 </main>
 
@@ -76,59 +85,216 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292334;ma
 <script>
 const games=[
 {name:"Tap Rush",cat:"Action",emoji:"⚡",desc:"Test your speed"},
-{name:"Speed Racer",cat:"Racing",emoji:"🏎️",desc:"Racing adventure"},
-{name:"Brain Puzzle",cat:"Puzzle",emoji:"🧩",desc:"Test your mind"},
-{name:"Space Quest",cat:"Action",emoji:"🚀",desc:"Explore space"},
-{name:"Drift Master",cat:"Racing",emoji:"🏁",desc:"Master the track"},
-{name:"Color Match",cat:"Puzzle",emoji:"🎨",desc:"Match the colours"}
+{name:"Speed Racer",cat:"Racing",emoji:"🏎️",desc:"Avoid the traffic"},
+{name:"Brain Puzzle",cat:"Puzzle",emoji:"🧠",desc:"Solve math challenges"},
+{name:"Space Quest",cat:"Action",emoji:"🚀",desc:"Catch the aliens"},
+{name:"Drift Master",cat:"Racing",emoji:"🏁",desc:"Collect coins and dodge cones"},
+{name:"Color Match",cat:"Puzzle",emoji:"🎨",desc:"Match the correct colour"}
 ];
-let category="All",score=0,time=10,interval;
+
+let category="All",score=0,time=0,interval=null,currentGame="";
+let lane=1,hazard=0,wordColor="",colorOptions=[];
+
 function render(){
-let q=document.getElementById("search").value.toLowerCase();
-document.getElementById("gamesList").innerHTML=games.filter(g=>(category==="All"||g.cat===category)&&g.name.toLowerCase().includes(q)).map(g=>`
-<div class="card">
+const q=document.getElementById("search").value.toLowerCase();
+document.getElementById("gamesList").innerHTML=games
+.filter(g=>(category==="All"||g.cat===category)&&g.name.toLowerCase().includes(q))
+.map(g=>`<div class="card">
 <div class="art">${g.emoji}</div>
 <h3>${g.name}</h3><p>${g.desc}</p>
-<button onclick="openGame('${g.name}')">PLAY NOW →</button>
+<button class="playbtn" onclick="openGame('${g.name}')">PLAY NOW →</button>
 </div>`).join("")||"<p>No games found.</p>";
 }
+
 function filter(c,b){
 category=c;
 document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");render();
+b.classList.add("active");
+render();
 }
+
 function openGame(name){
+clearInterval(interval);
+currentGame=name;
+document.getElementById("gamesList").style.display="none";
+document.querySelector(".filters").style.display="none";
+document.querySelector("main>h2").style.display="none";
 document.getElementById("playbox").style.display="block";
 document.getElementById("gameTitle").textContent=name;
-document.getElementById("instructions").textContent=name==="Tap Rush"?"Tap as quickly as possible in 10 seconds!":"This game is coming soon. Try Tap Rush!";
+document.getElementById("score").textContent="";
+document.getElementById("timer").textContent="";
+const c=document.getElementById("gameContent");
+c.innerHTML="";
+if(name==="Tap Rush")tapGame(c);
+if(name==="Speed Racer")driveGame(c,false);
+if(name==="Drift Master")driveGame(c,true);
+if(name==="Brain Puzzle")brainGame(c);
+if(name==="Space Quest")spaceGame(c);
+if(name==="Color Match")colorGame(c);
 document.getElementById("playbox").scrollIntoView({behavior:"smooth"});
-document.getElementById("tap").disabled=name!=="Tap Rush";
 }
-function startGame(){
-clearInterval(interval);score=0;time=10;
-document.getElementById("score").textContent="Score: 0";
-document.getElementById("timer").textContent="Time: 10s";
-document.getElementById("tap").disabled=false;
-interval=setInterval(()=>{
-time--;
-document.getElementById("timer").textContent="Time: "+time+"s";
-if(time<=0){
-clearInterval(interval);
-document.getElementById("tap").disabled=true;
-document.getElementById("timer").textContent="Time's up! Final score: "+score;
-}
-},1000);
-}
-function hit(){
-if(time>0){score++;document.getElementById("score").textContent="Score: "+score;}
-}
+
 function closeGame(){
 clearInterval(interval);
 document.getElementById("playbox").style.display="none";
+document.getElementById("gamesList").style.display="grid";
+document.querySelector(".filters").style.display="flex";
+document.querySelector("main>h2").style.display="block";
+}
+
+function setScore(v){
+document.getElementById("score").textContent="Score: "+v;
+}
+function setTime(v){
+document.getElementById("timer").textContent="Time: "+v+"s";
+}
+function endGame(message){
+clearInterval(interval);
+document.getElementById("instructions").textContent=message;
+}
+
+function tapGame(c){
+score=0;time=10;
+document.getElementById("instructions").textContent="Tap the button as many times as possible!";
+c.innerHTML='<button class="gamebutton" id="tapButton" onclick="tapHit()" disabled>TAP!</button><p>Press Start to begin.</p><button class="gamebutton" onclick="startTap()">START GAME</button>';
+setScore(0);setTime(10);
+document.getElementById("tapButton").disabled=true;
+}
+function startTap(){
+clearInterval(interval);score=0;time=10;
+setScore(0);setTime(time);
+document.getElementById("tapButton").disabled=false;
+interval=setInterval(()=>{
+time--;setTime(time);
+if(time<=0){
+document.getElementById("tapButton").disabled=true;
+endGame("Time is up! Your final score is "+score);
+}
+},1000);
+}
+function tapHit(){
+if(time>0){score++;setScore(score);}
+}
+
+function driveGame(c,drift){
+score=0;lane=1;hazard=-1;time=30;
+document.getElementById("instructions").textContent=drift?
+"Collect ⭐ coins and avoid 🚧 cones. Use the buttons!":
+"Move your car and avoid other vehicles!";
+c.innerHTML=`
+<div class="track"><div class="lanes">
+<div class="lane" id="lane0"> </div>
+<div class="lane" id="lane1">🚗</div>
+<div class="lane" id="lane2"> </div>
+</div></div>
+<div class="controls">
+<button class="gamebutton" onclick="moveCar(-1)">⬅ LEFT</button>
+<button class="gamebutton" onclick="moveCar(1)">RIGHT ➡</button>
+</div>
+<button class="gamebutton" onclick="startDrive()">START GAME</button>`;
+setScore(0);setTime(30);drawDrive();
+}
+function drawDrive(){
+for(let i=0;i<3;i++)document.getElementById("lane"+i).textContent=i===lane?(currentGame==="Drift Master"?"🏎️":"🚗"):(i===hazard?(currentGame==="Drift Master"?"🚧":"🚙"):"");
+}
+function moveCar(n){
+if(!interval)return;
+lane=Math.max(0,Math.min(2,lane+n));
+drawDrive();
+}
+function startDrive(){
+clearInterval(interval);score=0;time=30;lane=1;hazard=-1;
+setScore(0);setTime(30);drawDrive();
+interval=setInterval(()=>{
+time--;setTime(time);
+hazard=Math.floor(Math.random()*3);
+if(hazard===lane){
+endGame("Crash! Final score: "+score);
+return;
+}
+score+=10;setScore(score);drawDrive();
+if(time<=0)endGame("You finished the race! Final score: "+score);
+},750);
+}
+document.addEventListener("keydown",e=>{
+if(!interval)return;
+if(e.key==="ArrowLeft")moveCar(-1);
+if(e.key==="ArrowRight")moveCar(1);
+});
+
+function brainGame(c){
+document.getElementById("instructions").textContent="Choose the correct answer!";
+c.innerHTML='<h2 id="question"></h2><div id="answers"></div><p id="feedback"></p><button class="gamebutton" onclick="nextQuestion()">NEXT QUESTION</button>';
+nextQuestion();
+}
+function nextQuestion(){
+let a=Math.floor(Math.random()*12)+1;
+let b=Math.floor(Math.random()*12)+1;
+let answer=a+b;
+document.getElementById("question").textContent=a+" + "+b+" = ?";
+let choices=[answer,answer+2,Math.max(0,answer-3)].sort(()=>Math.random()-.5);
+document.getElementById("answers").innerHTML=choices.map(v=>`<button class="gamebutton" onclick="checkAnswer(${v},${answer})">${v}</button>`).join("");
+document.getElementById("feedback").textContent="";
+}
+function checkAnswer(v,answer){
+if(v===answer){score++;setScore(score);document.getElementById("feedback").textContent="Correct! Well done!";}
+else document.getElementById("feedback").textContent="Not quite! The answer was "+answer+".";
+}
+
+function spaceGame(c){
+score=0;time=15;
+document.getElementById("instructions").textContent="Tap the 🚀 as many times as you can in 15 seconds!";
+c.innerHTML='<div class="gamegrid" id="spaceGrid"></div><button class="gamebutton" onclick="startSpace()">START GAME</button>';
+setScore(0);setTime(15);drawSpace();
+}
+function drawSpace(){
+let box=document.getElementById("spaceGrid");
+if(!box)return;
+let target=Math.floor(Math.random()*9);
+box.innerHTML=Array.from({length:9},(_,i)=>`<button onclick="spaceHit(${i},${target})">${i===target?"🚀":"·"}</button>`).join("");
+}
+function spaceHit(i,target){
+if(!interval||time<=0)return;
+if(i===target){score++;setScore(score);drawSpace();}
+}
+function startSpace(){
+clearInterval(interval);score=0;time=15;
+setScore(0);setTime(time);drawSpace();
+interval=setInterval(()=>{
+time--;setTime(time);
+if(time<=0)endGame("Mission complete! Final score: "+score);
+},1000);
+}
+
+const colors=[
+{name:"RED",value:"#ff3333"},
+{name:"BLUE",value:"#3399ff"},
+{name:"GREEN",value:"#33cc77"},
+{name:"YELLOW",value:"#ffcc33"}
+];
+function colorGame(c){
+score=0;
+document.getElementById("instructions").textContent="Tap the button matching the INK colour, not the word!";
+c.innerHTML='<h2 id="colorWord"></h2><div id="colorButtons"></div><button class="gamebutton" onclick="nextColor()">START / NEXT</button>';
+setScore(0);nextColor();
+}
+function nextColor(){
+wordColor=colors[Math.floor(Math.random()*4)];
+let ink=colors[Math.floor(Math.random()*4)];
+document.getElementById("colorWord").textContent=wordColor.name;
+document.getElementById("colorWord").style.color=ink.value;
+colorOptions=colors.slice();
+document.getElementById("colorButtons").innerHTML=colorOptions.map(v=>`<button class="gamebutton" onclick="chooseColor('${v.value}','${ink.value}')">${v.name}</button>`).join("");
+}
+function chooseColor(choice,correct){
+if(choice===correct){score++;setScore(score);document.getElementById("instructions").textContent="Correct! Try another one.";}
+else document.getElementById("instructions").textContent="Wrong! Look at the colour of the letters.";
+nextColor();
 }
 render();
 </script>
 </body>
 </html>
+
 
 

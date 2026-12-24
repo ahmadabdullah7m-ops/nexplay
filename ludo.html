@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXPLAY Ludo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#080705;color:#eee9df;font:16px system-ui,sans-serif;text-align:center;padding:14px}
+h1{color:#d4af37;letter-spacing:.1em;font-size:1.5rem}
+a{color:#f1dfae}
+button{border:1px solid #d4af37;background:#171209;color:#f1dfae;padding:10px 16px;border-radius:6px;font:inherit;cursor:pointer}
+button:disabled{opacity:.4}
+#board{position:relative;width:min(96vw,60vh,560px);aspect-ratio:1;margin:12px auto;background:#f4ecd8;border:4px solid #d4af37}
+.cell,.base,.tk{position:absolute}
+.cell{width:6.667%;height:6.667%;border:1px solid #b9ad90;color:#6b5a1e;font-size:.7rem}
+.base{width:40%;height:40%}
+.tk{transition:left .22s,top .22s;width:5.4%;height:5.4%;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #000;z-index:2}
+.tk.go{border:3px solid #000;z-index:3;transform:scale(1.25)}
+.dice{width:104px;height:104px;padding:0;border:0;background:radial-gradient(circle,#d4af3755,transparent 70%);perspective:500px;display:inline-grid;place-items:center}
+.dice:disabled{opacity:.45}.dice.on{opacity:1;filter:drop-shadow(0 0 10px var(--c))}.row{display:flex;justify-content:space-between;width:min(96vw,60vh,560px);margin:6px auto}
+.cube{position:relative;width:58px;height:58px;transform-style:preserve-3d;transform:rotateX(0) rotateY(0);transition:transform 1.1s cubic-bezier(.15,.7,.2,1)}
+.f{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;border-radius:11px;background:linear-gradient(135deg,var(--c),#0d0a03 75%);border:2px solid #d4af37;box-shadow:inset 0 0 12px #d4af3766}
+.f i{width:10px;height:10px;place-self:center;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6cf,#d4af37 70%);box-shadow:0 0 6px #f6e3a1}
+.f1{transform:translateZ(29px)}.f6{transform:rotateY(180deg) translateZ(29px)}
+.f3{transform:rotateY(90deg) translateZ(29px)}.f4{transform:rotateY(-90deg) translateZ(29px)}
+.f2{transform:rotateX(90deg) translateZ(29px)}.f5{transform:rotateX(-90deg) translateZ(29px)}
+.rolling{animation:hop 1.1s}
+@keyframes hop{35%{transform:translateY(-34px) scale(1.2)}70%{transform:translateY(4px)}85%{transform:translateY(-8px)}}
+#msg{margin:8px;min-height:24px}
+</style>
+</head>
+<body>
+<h1>NEXPLAY LUDO</h1>
+<p><a href="index.html#multiplayer">Back to NEXPLAY</a></p>
+<p style="margin-top:10px"><button data-n="2">2 players</button> <button data-n="3">3 players</button> <button data-n="4">4 players</button></p>
+<div class="row"><div id="w0"><button class="dice" id="d0" style="--c:#d33" disabled aria-label="Roll Red dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#d33">Red</div></div><div id="w1"><button class="dice" id="d1" style="--c:#1e9e50" disabled aria-label="Roll Green dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#1e9e50">Green</div></div></div>
+<div id="board"></div>
+<div class="row"><div id="w3"><button class="dice" id="d3" style="--c:#2468d8" disabled aria-label="Roll Blue dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#2468d8">Blue</div></div><div id="w2"><button class="dice" id="d2" style="--c:#e3ad00" disabled aria-label="Roll Yellow dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#e3ad00">Yellow</div></div></div>
+
+<p id="msg" aria-live="polite">Choose the number of players.</p>
+<script>
+const $=id=>document.getElementById(id);
+const NAME=['Red','Green','Yellow','Blue'],COL=['#d33','#1e9e50','#e3ad00','#2468d8'];
+const PATH='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(s=>s.split(',').map(Number));
+const HOME=[i=>[1+i,7],i=>[7,1+i],i=>[13-i,7],i=>[7,13-i]];
+const BASE=[[0,0],[9,0],[9,9],[0,9]],SAFE=[0,8,13,21,26,34,39,47];
+let players=[],pos=[],turn=0,roll=0,over=true;
+const pc=v=>v*100/15+'%';
+function add(cls,x,y,color,text=''){
+ const d=document.createElement('div');d.className=cls;d.style.left=pc(x);d.style.top=pc(y);d.style.background=color;d.textContent=text;$('board').append(d);
+}
+function draw(){
+ $('board').textContent='';
+ BASE.forEach((b,c)=>add('base',b[0],b[1],COL[c]));
+ PATH.forEach((p,i)=>add('cell',p[0],p[1],i%13===0?COL[i/13]:'#fff',SAFE.includes(i)?'★':''));
+ HOME.forEach((f,c)=>{for(let i=0;i<5;i++)add('cell',...f(i),COL[c])});
+ add('cell',7,7,'#d4af37','🏆');
+ const seen={};
+ players.forEach(c=>pos[c].forEach((p,t)=>{
+  let x,y;
+  if(p<0){x=BASE[c][0]+1.5+(t%2)*2;y=BASE[c][1]+1.5+(t>>1)*2}
+  else if(p===56){x=7+[-.6,0,.6,0][c]+t*.08;y=7+[0,-.6,0,.6][c]}
+  else [x,y]=p>50?HOME[c](p-51):PATH[(c*13+p)%52];
+  const key=x+'-'+y,n=seen[key]=(seen[key]||0)+1;
+  const b=document.createElement('button');
+  b.id=`t${c}-${t}`;
+  b.className='tk'+(c===players[turn]&&can(c,t)?' go':'');
+  b.style.cssText=`left:${pc(x+.1+(n-1)*.18)};top:${pc(y+.1)};background:${COL[c]}`;
+  b.setAttribute('aria-label',`${NAME[c]} token ${t+1}`);
+  b.onclick=()=>{if(c===players[turn]&&can(c,t))go(c,t)};
+  $('board').append(b);
+ }));
+}
+const can=(c,t)=>{const p=pos[c][t];return !over&&roll>0&&(p<0?roll===6:p+roll<=56)};
+function say(extra=''){const c=players[turn];$('msg').textContent=`${extra}${NAME[c]}'s turn. Roll the dice.`;$('msg').style.color=COL[c]}
+function next(again){
+ roll=0;if(!again)turn=(turn+1)%players.length;
+ lock(false);draw();say(again?'Bonus! ':'');
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function coord(c,p,t){
+ if(p<0)return [BASE[c][0]+1.5+(t%2)*2,BASE[c][1]+1.5+(t>>1)*2];
+ if(p===56)return [7,7];
+ return p>50?HOME[c](p-51):PATH[(c*13+p)%52];
+}
+function place(el,xy){el.style.left=pc(xy[0]+.1);el.style.top=pc(xy[1]+.1)}
+async function go(c,t){
+ const r=roll,g=players,from=pos[c][t],to=from<0?0:from+r;
+ roll=0;draw();
+ const el=$(`t${c}-${t}`);el.style.zIndex=9;
+ for(let q=from<0?0:from+1;q<=to;q++){
+  place(el,coord(c,q,t));
+  el.animate([{transform:'scale(1)'},{transform:'translateY(-70%) scale(1.5)',boxShadow:'0 14px 12px #0008'},{transform:'scale(1)'}],240);
+  await wait(250);if(g!==players)return;
+ }
+ el.animate([{boxShadow:'0 0 0 0 #ffd700'},{boxShadow:'0 0 0 14px #ffd70000'}],400);
+ const at=(c*13+to)%52;let hit=false;
+ if(to<=50&&!SAFE.includes(at))players.filter(o=>o!==c).forEach(o=>pos[o].forEach((q,i)=>{
+  if(q>=0&&q<=50&&(o*13+q)%52===at){const v=$(`t${o}-${i}`);v.style.transition='left .6s,top .6s';place(v,coord(o,-1,i));v.animate([{transform:'rotate(0)'},{transform:'rotate(720deg) scale(1.4)'},{transform:'rotate(1080deg)'}],600);hit=true}
+ }));
+ await wait(hit?650:200);if(g!==players)return;
+ roll=r;move(c,t);
+}
+function move(c,t){
+ const p=pos[c][t],to=p<0?0:p+roll;
+ pos[c][t]=to;let hit=false;
+ if(to<=50){
+  const at=(c*13+to)%52;
+  if(!SAFE.includes(at))players.filter(o=>o!==c).forEach(o=>pos[o].forEach((q,i)=>{if(q>=0&&q<=50&&(o*13+q)%52===at){pos[o][i]=-1;hit=true}}));
+ }
+ if(pos[c].every(q=>q===56)){
+  over=true;roll=0;draw();lock(true);
+  $('msg').textContent=`${NAME[c]} wins! Choose players for a new game.`;
+  try{const s=JSON.parse(localStorage.getItem('nexplay'))||{};s.wins=s.wins||{};const w=NAME[c]+' (Ludo)';s.wins[w]=(s.wins[w]||0)+1;s.xp=(s.xp||0)+50;localStorage.setItem('nexplay',JSON.stringify(s))}catch(e){}
+  return;
+ }
+ next(roll===6||hit||to===56);
+}
+const FACE={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+let spins=0;
+function lock(off){[0,1,2,3].forEach(c=>{const d=$('d'+c),mine=c===players[turn];d.disabled=off||!mine;d.classList.toggle('on',mine)})}
+function rollDice(){
+ const el=this,cube=el.firstElementChild;
+ const g=players,n=1+Math.floor(Math.random()*6);spins+=2;
+ lock(true);$('msg').textContent='Rolling...';
+ cube.style.transform=`rotateX(${FACE[n][0]+spins*360}deg) rotateY(${FACE[n][1]+spins*360}deg)`;
+ el.classList.remove('rolling');void el.offsetWidth;el.classList.add('rolling');
+ navigator.vibrate&&navigator.vibrate(60);
+ setTimeout(()=>{
+  if(g!==players)return;
+  roll=n;draw();const c=players[turn];
+  if([0,1,2,3].some(t=>can(c,t)))$('msg').textContent=`${NAME[c]} rolled ${n}. Tap a highlighted token.`;
+  else{$('msg').textContent=`${NAME[c]} rolled ${n}. No move.`;setTimeout(()=>{if(g===players)next(false)},900)}
+ },1150);
+}
+[0,1,2,3].forEach(c=>$('d'+c).onclick=rollDice);
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
+ players={2:[0,2],3:[0,1,2],4:[0,1,2,3]}[b.dataset.n];
+ pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);turn=0;roll=0;over=false;
+ [0,1,2,3].forEach(c=>$('w'+c).style.visibility=players.includes(c)?'visible':'hidden');lock(false);draw();say();
+});
+draw();
+</script>
+</body>
+</html>

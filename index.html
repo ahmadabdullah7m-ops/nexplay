@@ -70,6 +70,31 @@ nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
 .hero .champ{inset:auto 0 0 auto;margin:0;width:auto;height:96%;max-width:68%;object-fit:contain;object-position:right bottom;opacity:1}
 @media(max-width:760px){.hero{justify-content:flex-end;padding-bottom:40px}.hero .champ{position:absolute;inset:0 0 auto auto;width:100%;max-width:100%;height:65%;margin:0;object-position:right top;opacity:.85}}
 .light .hero{--tx:#eee9df;--mut:#a29d92;--champ:#f1dfae;--bg:#060606;background-color:#060606;color:var(--tx)}
+/* 3D game theme */
+:root:not(.light){--bg:#070916;--card:rgba(108,92,255,.1);--tx:#eef0ff;--mut:#a7abc9}
+.light .hero{--bg:#070916;background-color:#070916}
+.hero{background:radial-gradient(ellipse at 70% 25%,#7b3cff66,transparent 55%),radial-gradient(ellipse at 10% 75%,#00d8ff33,transparent 50%),linear-gradient(#070916,#0d0b24)}
+.hero .champ{filter:drop-shadow(-8px 0 18px #00d8ff66) drop-shadow(10px 0 26px #8b46ff88)}
+header{border-bottom:1px solid #00d8ff55}nav a.on{color:#00d8ff}
+.card{border-color:#8b7bff44;box-shadow:0 8px 0 #03040c}
+.card:hover{border-color:#00d8ff;box-shadow:0 14px 40px #00d8ff33}
+.art{background:radial-gradient(circle at 50% 35%,#6a36d9,#10123a 75%)}
+.gold{box-shadow:inset 0 -4px 0 #0004}
+.hero .btn{filter:drop-shadow(0 4px 0 #00d8ff55)}.hero .btn:active{transform:translateY(3px)}
+.hero .wire path{stroke:#00d8ff}
+.hero .facts b{text-shadow:0 0 14px #00d8ff}
+@media(max-width:760px){
+header{gap:8px;padding:10px 4%}header .logo{font-size:1.05rem}#q{width:80px;margin-left:auto}header button{padding:8px 11px}
+.hero{min-height:0;justify-content:flex-start;padding:8px 6% 36px}
+.hero .champ{position:relative;inset:auto;align-self:flex-end;width:108%;max-width:none;height:auto;margin:0 -6.5% -36px 0;opacity:1}
+.hero .logo{font-size:3.4rem}.hero h1{margin:10px 0 2px}.hero p{margin-bottom:18px}
+.hero .row{flex-wrap:nowrap;width:100%}.hero .btn{flex:1;text-align:center;padding:13px 8px}
+section{padding:44px 6%}
+}
+.hero .btn{filter:none}.hero .btn.gold{box-shadow:inset 0 -4px 0 #00d8ff88}
+.page{scroll-margin-top:200px}
+.hero .champ{-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+@media(max-width:760px){#q{width:96px;padding:9px 10px}}
 </style>
 </head>
 <body>

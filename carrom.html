@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXPLAY Carrom</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at top,#2a1560,#070916 65%);min-height:100vh;color:#eef0ff;font:15px system-ui,sans-serif;text-align:center;padding:12px}
+h1{color:#d4af37;letter-spacing:.1em;font-size:1.4rem}
+a{color:#00d8ff}
+button{border:1px solid #d4af37;background:#10123a;color:#f1dfae;padding:9px 18px;border-radius:6px;font:inherit;margin:8px 4px}
+canvas{display:block;margin:6px auto;width:min(96vw,64vh,560px);touch-action:none;border-radius:14px;box-shadow:0 0 30px #00d8ff44}
+input{width:min(80vw,420px);accent-color:#d4af37;margin:8px}
+#msg{min-height:44px;margin-top:4px}
+</style>
+</head>
+<body>
+<h1>NEXPLAY CARROM</h1>
+<a href="index.html#multiplayer">Back to NEXPLAY</a>
+<div><button data-n="2">2 players</button><button data-n="4">4 players</button></div>
+<div id="score">White: 9 left &nbsp; Black: 9 left</div>
+<canvas id="c" width="600" height="600" aria-label="Carrom board"></canvas>
+<label>Move striker<br><input id="pos" type="range" min="140" max="460" value="300"></label>
+<p id="msg" aria-live="polite">Choose 2 or 4 players.</p>
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d');
+const HOLES=[[42,42],[558,42],[42,558],[558,558]],NAME=['White','Black'];
+let N=0,turn=0,coins=[],S,aim=null,moving=false,potted=[],pending=-1,over=true;
+const disc=(px,py,r,m,k)=>({x:px,y:py,vx:0,vy:0,r,m,k,in:true});
+const side=()=>N===2?turn*2:turn;           // 0 bottom, 1 left, 2 top, 3 right
+const team=()=>turn%2;                      // 0 white, 1 black
+function spot(v){return [[v,480],[120,v],[v,120],[480,v]][side()]}
+function ready(){
+ S=disc(0,0,19,2,'s');$('pos').value=300;place();
+}
+function place(){
+ const v=+$('pos').value;[S.x,S.y]=spot(v);S.vx=S.vy=0;S.in=true;
+ // slide past any coin that is in the way
+ for(let d=0;d<=320&&coins.some(c=>c.in&&Math.hypot(c.x-S.x,c.y-S.y)<34);d+=4)[S.x,S.y]=spot(140+(v-140+d)%320);
+}
+function free(px,py){while(coins.some(c=>c.in&&Math.hypot(c.x-px,c.y-py)<28)){px=260+Math.random()*80;py=260+Math.random()*80}return [px,py]}
+function back(c){[c.x,c.y]=free(300,300);c.vx=c.vy=0;c.in=true}
+function start(n){
+ N=n;turn=0;over=false;moving=false;pending=-1;aim=null;
+ coins=[disc(300,300,13,1,2)];
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;coins.push(disc(300+27*Math.cos(a),300+27*Math.sin(a),13,1,i%2))}
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,r=i%2?47:54;coins.push(disc(300+r*Math.cos(a),300+r*Math.sin(a),13,1,i%4<2?0:1))}
+ ready();info('');
+}
+const left=k=>coins.filter(c=>c.k===k&&c.in).length;
+function info(t){
+ $('score').innerHTML=`White: ${left(0)} left &nbsp; Black: ${left(1)} left`;
+ $('msg').textContent=`${t}Player ${turn+1} (${NAME[team()]}): pull back anywhere on the board and release.`;
+}
+function step(){
+ const all=[...coins,S].filter(c=>c.in);
+ for(const c of all){
+  c.x+=c.vx/4;c.y+=c.vy/4;
+  if(c.x<30+c.r||c.x>570-c.r){c.vx*=-.8;c.x=Math.max(30+c.r,Math.min(570-c.r,c.x))}
+  if(c.y<30+c.r||c.y>570-c.r){c.vy*=-.8;c.y=Math.max(30+c.r,Math.min(570-c.r,c.y))}
+  if(HOLES.some(h=>Math.hypot(c.x-h[0],c.y-h[1])<28)){c.in=false;c.vx=c.vy=0;potted.push(c)}
+ }
+ for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+  const a=all[i],b=all[j];if(!a.in||!b.in)continue;
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o<=0)continue;
+  const nx=dx/d,ny=dy/d,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+  a.x-=nx*o/2;a.y-=ny*o/2;b.x+=nx*o/2;b.y+=ny*o/2;
+  if(v>0){const p=1.95*v/(a.m+b.m);a.vx-=p*b.m*nx;a.vy-=p*b.m*ny;b.vx+=p*a.m*nx;b.vy+=p*a.m*ny}
+ }
+ for(const c of all){const s=Math.hypot(c.vx,c.vy),k=s>.02?Math.max(0,s-.022)/s:0;c.vx*=k;c.vy*=k}
+}
+function end(){
+ moving=false;
+ const me=team(),queen=coins[0],foul=potted.includes(S),own=potted.some(c=>c.k===me);
+ let note='',again=own&&!foul;
+ if(foul){const c=coins.find(c=>c.k===me&&!c.in);if(c)back(c);note='Foul! Striker pocketed. '}
+ if(potted.includes(queen)){
+  if(own&&!foul)note='Queen covered! ';
+  else if(!foul){pending=turn;again=true;note='Queen pocketed. Pocket your coin next to cover it. '}
+  else back(queen);
+ }else if(pending===turn){
+  if(own&&!foul)note='Queen covered! ';else{back(queen);note+='Queen not covered, it returns. '}
+  pending=-1;
+ }
+ for(const k of [me,1-me])if(!over&&left(k)===0){
+  if(queen.in||pending>=0){back(coins.find(c=>c.k===k&&!c.in));note='Cover the queen before your last coin. '}
+  else{over=true;$('msg').textContent=`${NAME[k]} wins! Choose players for a new game.`;$('score').textContent=`${NAME[k]} cleared the board`;return}
+ }
+ if(!again)turn=(turn+1)%N;
+ ready();info(note);
+}
+function point(e){const r=$('c').getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]}
+$('c').onpointerdown=e=>{if(!over&&!moving){$('c').setPointerCapture(e.pointerId);aim={from:point(e),dx:0,dy:0}}};
+$('c').onpointermove=e=>{if(aim){const p=point(e);let dx=aim.from[0]-p[0],dy=aim.from[1]-p[1];const d=Math.hypot(dx,dy),k=d>180?180/d:1;aim.dx=dx*k;aim.dy=dy*k}};
+$('c').onpointerup=()=>{if(aim&&Math.hypot(aim.dx,aim.dy)>12){S.vx=aim.dx/9;S.vy=aim.dy/9;moving=true;potted=[]}aim=null};
+$('c').onpointercancel=()=>aim=null;
+$('pos').oninput=()=>{if(!over&&!moving)place()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+const circle=(px,py,r,fill,line)=>{x.beginPath();x.arc(px,py,r,0,7);if(fill){x.fillStyle=fill;x.fill()}if(line){x.strokeStyle=line;x.lineWidth=2;x.stroke()}};
+function frame(){
+ if(moving){for(let i=0;i<4;i++)step();if([...coins,S].every(c=>!c.in||!(c.vx||c.vy)))end()}
+ x.fillStyle='#4a2410';x.fillRect(0,0,600,600);x.fillStyle='#e9c58c';x.fillRect(30,30,540,540);
+ x.strokeStyle='#6b3a18';x.lineWidth=2;
+ for(const [a,b,w,h] of [[130,465,340,30],[130,105,340,30],[105,130,30,340],[465,130,30,340]])x.strokeRect(a,b,w,h);
+ circle(300,300,70,null,'#a3261f');HOLES.forEach(h=>circle(h[0],h[1],28,'#111','#d4af37'));
+ for(const c of coins)if(c.in){circle(c.x,c.y,c.r,['#fff6e2','#1c1a1f','#d61f3a'][c.k],'#7a5a30');circle(c.x,c.y,c.r-5,null,'#9a8566')}
+ if(S&&S.in&&!over){
+  circle(S.x,S.y,S.r,'#8b46ff','#00d8ff');circle(S.x,S.y,9,null,'#fff');
+  if(aim){x.strokeStyle='#d61f3a';x.lineWidth=4;x.setLineDash([9,7]);x.beginPath();x.moveTo(S.x,S.y);x.lineTo(S.x+aim.dx,S.y+aim.dy);x.stroke();x.setLineDash([])}
+ }
+ requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

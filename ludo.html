@@ -28,6 +28,7 @@ button:disabled{opacity:.4}
 .rolling{animation:hop 1.1s}
 @keyframes hop{35%{transform:translateY(-34px) scale(1.2)}70%{transform:translateY(4px)}85%{transform:translateY(-8px)}}
 #msg{margin:8px;min-height:24px}
+button{background:linear-gradient(180deg,#262a6b,#10123a);box-shadow:0 4px 0 #03040c,0 0 12px #00d8ff33;font-weight:600}button:active{transform:translateY(3px)}
 </style>
 </head>
 <body>
@@ -39,6 +40,34 @@ button:disabled{opacity:.4}
 <div class="row"><div id="w3"><button class="dice" id="d3" style="--c:#2468d8" disabled aria-label="Roll Blue dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#2468d8">Blue</div></div><div id="w2"><button class="dice" id="d2" style="--c:#e3ad00" disabled aria-label="Roll Yellow dice"><span class="cube"><span class="f f1"><i style="grid-area:2/2"></i></span><span class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></button><div style="color:#e3ad00">Yellow</div></div></div>
 
 <p id="msg" aria-live="polite">Choose the number of players.</p>
+<script>
+const SFX=(()=>{
+ let ac,out,on=true,last=0;
+ try{on=localStorage.getItem('nexplay-sound')!=='off'}catch(e){}
+ function ctx(){if(!ac){ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();return ac}
+ function env(node,vol,t,d){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(out)}
+ function tone(f,d,type='sine',vol=.2,at=0,to=0){if(!on)return;ctx();const t=ac.currentTime+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(o,vol,t,d);o.start(t);o.stop(t+d+.02)}
+ function noise(d,vol,freq,at=0){if(!on)return;ctx();const t=ac.currentTime+at,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.value=freq;s.connect(f);env(f,vol,t,d);s.start(t)}
+ addEventListener('pointerdown',()=>{if(on)ctx()});
+ addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'),label=()=>b.textContent=on?'🔊 Sound on':'🔇 Sound off';label();b.onclick=()=>{on=!on;label();try{localStorage.setItem('nexplay-sound',on?'on':'off')}catch(e){}};document.body.append(b)});
+ const run=(notes,type,gap,vol)=>notes.forEach((f,i)=>tone(f,.28,type,vol,i*gap));
+ return{
+  dice(){for(let i=0;i<9;i++){const at=i*i*.011;noise(.04,.5,1800+Math.random()*1500,at);tone(180+Math.random()*90,.05,'triangle',.15,at)}},
+  hop(){tone(420,.09,'triangle',.25,0,700);noise(.03,.2,2500)},
+  capture(){tone(600,.4,'sawtooth',.18,0,80);noise(.25,.5,500)},
+  home(){run([660,880,1320],'sine',.09,.2)},
+  ladder(){run([392,494,587,784,988],'triangle',.08,.22)},
+  snake(){noise(.6,.35,5000);tone(520,.65,'sawtooth',.12,0,90)},
+  line(){tone(900,.07,'square',.08,0,500);noise(.03,.25,3000)},
+  box(){run([784,1175,1568],'sine',.07,.22)},
+  clack(v){const n=performance.now();if(n-last<25)return;last=n;const k=Math.min(1,v/12);noise(.035,.15+k*.6,2600);tone(1200+Math.random()*300,.05,'triangle',.05+k*.2)},
+  wall(){tone(150,.09,'sine',.3,0,70);noise(.04,.2,700)},
+  pocket(){tone(320,.22,'sine',.35,0,70);noise(.12,.35,400,.03)},
+  foul(){tone(200,.25,'square',.12);tone(140,.4,'square',.12,.2)},
+  win(){run([523,659,784,1047],'triangle',.13,.25);[523,659,784,1047].forEach(f=>tone(f,.9,'sine',.12,.56))}
+ };
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const NAME=['Red','Green','Yellow','Blue'],COL=['#d33','#1e9e50','#e3ad00','#2468d8'];
@@ -90,7 +119,7 @@ async function go(c,t){
  roll=0;draw();
  const el=$(`t${c}-${t}`);el.style.zIndex=9;
  for(let q=from<0?0:from+1;q<=to;q++){
-  place(el,coord(c,q,t));
+  place(el,coord(c,q,t));SFX.hop();
   el.animate([{transform:'scale(1)'},{transform:'translateY(-70%) scale(1.5)',boxShadow:'0 14px 12px #0008'},{transform:'scale(1)'}],240);
   await wait(250);if(g!==players)return;
  }
@@ -99,7 +128,7 @@ async function go(c,t){
  if(to<=50&&!SAFE.includes(at))players.filter(o=>o!==c).forEach(o=>pos[o].forEach((q,i)=>{
   if(q>=0&&q<=50&&(o*13+q)%52===at){const v=$(`t${o}-${i}`);v.style.transition='left .6s,top .6s';place(v,coord(o,-1,i));v.animate([{transform:'rotate(0)'},{transform:'rotate(720deg) scale(1.4)'},{transform:'rotate(1080deg)'}],600);hit=true}
  }));
- await wait(hit?650:200);if(g!==players)return;
+ if(hit)SFX.capture();else if(to===56)SFX.home();await wait(hit?650:200);if(g!==players)return;
  roll=r;move(c,t);
 }
 function move(c,t){
@@ -110,7 +139,7 @@ function move(c,t){
   if(!SAFE.includes(at))players.filter(o=>o!==c).forEach(o=>pos[o].forEach((q,i)=>{if(q>=0&&q<=50&&(o*13+q)%52===at){pos[o][i]=-1;hit=true}}));
  }
  if(pos[c].every(q=>q===56)){
-  over=true;roll=0;draw();lock(true);
+  over=true;roll=0;draw();SFX.win();lock(true);
   $('msg').textContent=`${NAME[c]} wins! Choose players for a new game.`;
   try{const s=JSON.parse(localStorage.getItem('nexplay'))||{};s.wins=s.wins||{};const w=NAME[c]+' (Ludo)';s.wins[w]=(s.wins[w]||0)+1;s.xp=(s.xp||0)+50;localStorage.setItem('nexplay',JSON.stringify(s))}catch(e){}
   return;
@@ -123,7 +152,7 @@ function lock(off){[0,1,2,3].forEach(c=>{const d=$('d'+c),mine=c===players[turn]
 function rollDice(){
  const el=this,cube=el.firstElementChild;
  const g=players,n=1+Math.floor(Math.random()*6);spins+=2;
- lock(true);$('msg').textContent='Rolling...';
+ lock(true);$('msg').textContent='Rolling...';SFX.dice();
  cube.style.transform=`rotateX(${FACE[n][0]+spins*360}deg) rotateY(${FACE[n][1]+spins*360}deg)`;
  el.classList.remove('rolling');void el.offsetWidth;el.classList.add('rolling');
  navigator.vibrate&&navigator.vibrate(60);

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXPLAY Tank Battle</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at top,#2a1560,#070916 65%);min-height:100vh;color:#eef0ff;font:15px system-ui,sans-serif;text-align:center;padding:12px}
+h1{color:#d4af37;letter-spacing:.08em;font-size:1.3rem}
+a{color:#00d8ff}
+button{border:1px solid #d4af37;background:#10123a;color:#f1dfae;padding:9px 16px;border-radius:6px;font:inherit;margin:8px 3px;cursor:pointer}
+button:disabled{opacity:.45}
+svg{display:block;margin:8px auto;width:min(96vw,62vh,540px);border-radius:12px;box-shadow:0 0 30px #00d8ff44;touch-action:manipulation}
+#msg{min-height:44px;font-weight:600}
+canvas{display:block;margin:6px auto;width:min(96vw,56vh,540px);border-radius:12px;box-shadow:0 0 30px #00d8ff44}
+#pads{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(96vw,540px);margin:auto}
+#pads button{min-height:74px;margin:0;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pads button:active{filter:brightness(1.8)}
+</style>
+</head>
+<body>
+<h1>NEXPLAY TANK BATTLE</h1>
+<a href="index.html#multiplayer">Back to NEXPLAY</a>
+<div><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button></div>
+<canvas id="c" width="500" height="500" aria-label="Tank arena"></canvas>
+<p id="msg" aria-live="polite">Choose players. Hold your button to drive, let go to turn. Each press fires.</p>
+<div id="pads"></div>
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d');
+const NAME=['Red','Green','Yellow','Blue'],COL=['#ff4d5e','#2fd479','#ffc93c','#3d9bff'],KEY='alzm';
+const WALLS=[[110,110,90,20],[300,110,90,20],[110,370,90,20],[300,370,90,20],[240,190,20,120],[60,240,80,20],[360,240,80,20]];
+const SPAWN=[[45,45,.8],[455,455,3.9],[455,45,2.4],[45,455,5.5]];
+let marks=[],fx=[],shake=0,ac;
+function boom(dur,vol,freq){
+ try{ac=ac||new AudioContext();ac.resume();const len=ac.sampleRate*dur,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2;
+ const a=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();a.buffer=buf;f.frequency.value=freq;g.gain.value=vol;a.connect(f).connect(g).connect(ac.destination);a.start()}catch(e){}
+}
+function burst(px,py,count,speed,size,color,life){for(let i=0;i<count;i++){const a=Math.random()*7,v=Math.random()*speed;fx.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:size*(.4+Math.random()),c:color,life,max:life})}}
+const ground=document.createElement('canvas');ground.width=ground.height=500;
+{const g=ground.getContext('2d');g.fillStyle='#5a4a32';g.fillRect(0,0,500,500);
+for(let i=0;i<5000;i++){g.fillStyle=['#6b5a3d','#4a3c28','#7a6a48','#47502c'][i%4];g.beginPath();g.arc(Math.random()*500,Math.random()*500,Math.random()*(i%90?2:16),0,7);g.fill()}
+const v=g.createRadialGradient(250,250,150,250,250,360);v.addColorStop(0,'#0000');v.addColorStop(1,'#000a');g.fillStyle=v;g.fillRect(0,0,500,500)}
+let n=0,tanks=[],shots=[],score=[],over=true,pause=0;
+const blocked=(px,py,r)=>px<r||py<r||px>500-r||py>500-r||WALLS.some(([a,b,w,h])=>px>a-r&&px<a+w+r&&py>b-r&&py<b+h+r);
+function round(){shots=[];tanks=SPAWN.slice(0,n).map(([px,py,a])=>({x:px,y:py,a,held:false,cool:0,alive:true,hp:3,move:0}));marks=[];fx=[]}
+function press(i){
+ const t=tanks[i];if(!t||over)return;t.held=true;
+ if(t.alive&&!t.cool&&!pause){t.cool=30;shots.push({x:t.x+Math.cos(t.a)*22,y:t.y+Math.sin(t.a)*22,vx:Math.cos(t.a)*5,vy:Math.sin(t.a)*5,life:130,o:i});boom(.25,.5,1400);burst(t.x+Math.cos(t.a)*26,t.y+Math.sin(t.a)*26,9,2,3,'#ffd34d',14)}
+}
+const lift=i=>{if(tanks[i])tanks[i].held=false};
+function start(k){
+ n=k;over=false;pause=0;score=Array(k).fill(0);round();$('pads').textContent='';
+ for(let i=0;i<k;i++){
+  const b=document.createElement('button');b.style.cssText=`border-color:${COL[i]};color:${COL[i]}`;
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(i)};
+  b.onpointerup=b.onpointercancel=()=>lift(i);b.oncontextmenu=e=>e.preventDefault();
+  $('pads').append(b);
+ }
+ labels();$('msg').textContent='First to 5 points wins. 3 hits destroy a tank.';
+}
+function labels(){[...$('pads').children].forEach((b,i)=>b.textContent=`${NAME[i]} (${KEY[i].toUpperCase()}): ${score[i]}`)}
+function update(){
+ if(over)return;
+ if(pause){if(!--pause)round();return}
+ for(const p of fx){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.life--}
+ fx=fx.filter(p=>p.life>0);if(shake)shake--;
+ for(const t of tanks){
+  if(!t.alive){if(Math.random()<.12)burst(t.x,t.y,1,.6,7,'#444',60);continue}if(t.cool)t.cool--;
+  if(!t.held){t.a+=.045;continue}
+  const nx=t.x+Math.cos(t.a)*2,ny=t.y+Math.sin(t.a)*2;
+  if(++t.move%5===0){marks.push([t.x,t.y,t.a]);if(marks.length>160)marks.shift();burst(t.x-Math.cos(t.a)*18,t.y-Math.sin(t.a)*18,2,.8,3,'#a8936a',20)}
+  if(!blocked(nx,t.y,14))t.x=nx;if(!blocked(t.x,ny,14))t.y=ny;
+ }
+ for(const s of shots){
+  s.life--;
+  if(blocked(s.x+s.vx,s.y,4))s.vx*=-1;if(blocked(s.x,s.y+s.vy,4))s.vy*=-1;
+  s.x+=s.vx;s.y+=s.vy;
+  tanks.forEach((t,i)=>{if(t.alive&&s.life>0&&i!==s.o&&Math.hypot(t.x-s.x,t.y-s.y)<17){s.life=0;t.hp--;burst(s.x,s.y,14,3,3,'#ffb02e',22);shake=8;boom(.2,.5,900);if(t.hp<1){t.alive=false;shake=20;boom(.8,.9,500);burst(t.x,t.y,45,4,5,'#ff7a1a',40);burst(t.x,t.y,25,2,9,'#555',70)}}});
+ }
+ shots=shots.filter(s=>s.life>0);
+ const alive=tanks.filter(t=>t.alive);
+ if(alive.length<2){
+  const w=tanks.indexOf(alive[0]);
+  if(w>=0){score[w]++;labels();$('msg').textContent=`${NAME[w]} takes the round!`}else $('msg').textContent='Draw!';
+  if(score[w]>=5){over=true;$('msg').textContent=`${NAME[w]} wins the battle! Choose players to play again.`}else pause=80;
+ }
+}
+function tank(t,i){
+ const R=(px,py,w,h,f,r=3)=>{x.fillStyle=f;x.beginPath();x.roundRect(px,py,w,h,r);x.fill()};
+ x.save();x.translate(t.x,t.y);
+ x.fillStyle='#0006';x.beginPath();x.ellipse(5,6,22,17,0,0,7);x.fill();
+ x.rotate(t.a);
+ for(const y of[-17,9]){R(-19,y,38,8,'#17150f');x.fillStyle='#4a463a';for(let k=(t.move*2)%6;k<36;k+=6)x.fillRect(-18+k,y+1,2,6)}
+ const col=t.alive?COL[i]:'#333',g=x.createLinearGradient(0,-12,0,12);g.addColorStop(0,col);g.addColorStop(1,'#1c1c14');
+ R(-16,-11,32,22,g,5);R(-14,-7,7,14,'#0005');
+ if(t.alive){R(4,-2.5,24,5,'#2b2b24',1);R(25,-3.5,6,7,'#111',1);
+  const d=x.createRadialGradient(-3,-3,1,0,0,10);d.addColorStop(0,'#fff');d.addColorStop(.25,col);d.addColorStop(1,'#222');
+  x.fillStyle=d;x.beginPath();x.arc(0,0,9,0,7);x.fill()}
+ x.restore();
+ if(t.alive){x.fillStyle='#000a';x.fillRect(t.x-16,t.y-27,32,5);x.fillStyle=COL[i];x.fillRect(t.x-15,t.y-26,10*t.hp,3)}
+}
+function draw(){
+ x.save();if(shake)x.translate((Math.random()-.5)*shake*.6,(Math.random()-.5)*shake*.6);
+ x.drawImage(ground,0,0);
+ for(const[px,py,a]of marks){x.save();x.translate(px,py);x.rotate(a);x.fillStyle='#0003';x.fillRect(-3,-16,5,6);x.fillRect(-3,10,5,6);x.restore()}
+ for(const[a,b,w,h]of WALLS){
+  x.fillStyle='#0007';x.fillRect(a+7,b+8,w,h);x.fillStyle='#8b8f94';x.fillRect(a,b,w,h);
+  x.fillStyle='#b9bdc2';x.fillRect(a,b,w,4);x.fillStyle='#55595f';x.fillRect(a,b+h-5,w,5);
+  x.strokeStyle='#4448';x.lineWidth=1;for(let q=20;q<Math.max(w,h);q+=20){x.beginPath();if(w>h){x.moveTo(a+q,b);x.lineTo(a+q,b+h)}else{x.moveTo(a,b+q);x.lineTo(a+w,b+q)}x.stroke()}
+ }
+ tanks.forEach(tank);
+ for(const s of shots){x.strokeStyle='#ffb02e88';x.lineWidth=4;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x-s.vx*3,s.y-s.vy*3);x.stroke();x.fillStyle='#fff3c4';x.beginPath();x.arc(s.x,s.y,3.5,0,7);x.fill()}
+ for(const p of fx){x.globalAlpha=p.life/p.max;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ x.globalAlpha=1;x.restore();
+}
+let last=0,acc=0;
+function frame(now){acc+=Math.min(now-last,100);last=now;while(acc>=16){update();acc-=16}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+addEventListener('keydown',e=>{const i=KEY.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat)press(i)});
+addEventListener('keyup',e=>lift(KEY.indexOf(e.key.toLowerCase())));
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+</script>
+</body>
+</html>

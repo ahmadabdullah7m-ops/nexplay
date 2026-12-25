@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXPLAY Dots and Boxes</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at top,#2a1560,#070916 65%);min-height:100vh;color:#eef0ff;font:15px system-ui,sans-serif;text-align:center;padding:12px}
+h1{color:#d4af37;letter-spacing:.08em;font-size:1.3rem}
+a{color:#00d8ff}
+button{border:1px solid #d4af37;background:#10123a;color:#f1dfae;padding:9px 16px;border-radius:6px;font:inherit;margin:8px 3px;cursor:pointer}
+button:disabled{opacity:.45}
+svg{display:block;margin:8px auto;width:min(96vw,62vh,540px);border-radius:12px;box-shadow:0 0 30px #00d8ff44;touch-action:manipulation}
+#msg{min-height:44px;font-weight:600}
+.e{stroke:#ffffff18;stroke-width:2.5;stroke-linecap:round;cursor:pointer}
+button{background:linear-gradient(180deg,#262a6b,#10123a);box-shadow:0 4px 0 #03040c,0 0 12px #00d8ff33;font-weight:600}button:active{transform:translateY(3px)}
+</style>
+</head>
+<body>
+<h1>NEXPLAY DOTS AND BOXES</h1>
+<a href="index.html#multiplayer">Back to NEXPLAY</a>
+<div><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button></div>
+<svg id="b" viewBox="-6 -6 112 112" role="group" aria-label="Dots and boxes board"></svg>
+<div id="score"></div>
+<p id="msg" aria-live="polite">Choose the number of players.</p>
+<script>
+const SFX=(()=>{
+ let ac,out,on=true,last=0;
+ try{on=localStorage.getItem('nexplay-sound')!=='off'}catch(e){}
+ function ctx(){if(!ac){ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();return ac}
+ function env(node,vol,t,d){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(out)}
+ function tone(f,d,type='sine',vol=.2,at=0,to=0){if(!on)return;ctx();const t=ac.currentTime+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(o,vol,t,d);o.start(t);o.stop(t+d+.02)}
+ function noise(d,vol,freq,at=0){if(!on)return;ctx();const t=ac.currentTime+at,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.value=freq;s.connect(f);env(f,vol,t,d);s.start(t)}
+ addEventListener('pointerdown',()=>{if(on)ctx()});
+ addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'),label=()=>b.textContent=on?'🔊 Sound on':'🔇 Sound off';label();b.onclick=()=>{on=!on;label();try{localStorage.setItem('nexplay-sound',on?'on':'off')}catch(e){}};document.body.append(b)});
+ const run=(notes,type,gap,vol)=>notes.forEach((f,i)=>tone(f,.28,type,vol,i*gap));
+ return{
+  dice(){for(let i=0;i<9;i++){const at=i*i*.011;noise(.04,.5,1800+Math.random()*1500,at);tone(180+Math.random()*90,.05,'triangle',.15,at)}},
+  hop(){tone(420,.09,'triangle',.25,0,700);noise(.03,.2,2500)},
+  capture(){tone(600,.4,'sawtooth',.18,0,80);noise(.25,.5,500)},
+  home(){run([660,880,1320],'sine',.09,.2)},
+  ladder(){run([392,494,587,784,988],'triangle',.08,.22)},
+  snake(){noise(.6,.35,5000);tone(520,.65,'sawtooth',.12,0,90)},
+  line(){tone(900,.07,'square',.08,0,500);noise(.03,.25,3000)},
+  box(){run([784,1175,1568],'sine',.07,.22)},
+  clack(v){const n=performance.now();if(n-last<25)return;last=n;const k=Math.min(1,v/12);noise(.035,.15+k*.6,2600);tone(1200+Math.random()*300,.05,'triangle',.05+k*.2)},
+  wall(){tone(150,.09,'sine',.3,0,70);noise(.04,.2,700)},
+  pocket(){tone(320,.22,'sine',.35,0,70);noise(.12,.35,400,.03)},
+  foul(){tone(200,.25,'square',.12);tone(140,.4,'square',.12,.2)},
+  win(){run([523,659,784,1047],'triangle',.13,.25);[523,659,784,1047].forEach(f=>tone(f,.9,'sine',.12,.56))}
+ };
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const NAME=['Red','Green','Yellow','Blue'],COL=['#ff4d5e','#2fd479','#ffc93c','#3d9bff'];
+const say=(t,c)=>{$('msg').textContent=t;$('msg').style.color=COL[c]||'#eef0ff'};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+const S=5,W=100/S;
+let n=0,turn=0,drawn,boxes,score;
+function draw(){
+ let h='';
+ boxes.forEach((o,i)=>{if(o>=0){const x=(i%S)*W,y=Math.floor(i/S)*W;h+=`<rect x="${x}" y="${y}" width="${W}" height="${W}" fill="${COL[o]}" opacity=".35"/><text x="${x+W/2}" y="${y+W/2+3}" text-anchor="middle" font-size="8" fill="#fff">${NAME[o][0]}</text>`}});
+ for(let r=0;r<=S;r++)for(let c=0;c<=S;c++)for(const d of['h','v']){
+  if((d==='h'&&c===S)||(d==='v'&&r===S))continue;
+  const k=d+r+'-'+c,x=c*W,y=r*W,o=drawn[k];
+  const a=`x1="${x}" y1="${y}" x2="${d==='h'?x+W:x}" y2="${d==='v'?y+W:y}"`;
+  h+=`<line class="e" ${a} ${o>=0?`style="stroke:${COL[o]}"`:''}/>`+(o>=0?'':`<line data-k="${k}" ${a} stroke="transparent" stroke-width="8"/>`);
+ }
+ for(let r=0;r<=S;r++)for(let c=0;c<=S;c++)h+=`<circle cx="${c*W}" cy="${r*W}" r="1.8" fill="#d4af37" pointer-events="none"/>`;
+ $('b').innerHTML=h;
+ $('score').textContent=score.map((v,i)=>`${NAME[i]}: ${v}`).join('   |   ');
+}
+function start(k){n=k;turn=0;drawn={};boxes=Array(S*S).fill(-1);score=Array(k).fill(0);draw();say("Red's turn. Tap between two dots.",0)}
+$('b').onclick=e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ drawn[k]=turn;let got=0;SFX.line();
+ boxes.forEach((o,i)=>{const r=Math.floor(i/S),c=i%S;
+  if(o<0&&[`h${r}-${c}`,`h${r+1}-${c}`,`v${r}-${c}`,`v${r}-${c+1}`].every(q=>drawn[q]>=0)){boxes[i]=turn;score[turn]++;got++}});
+ if(!got)turn=(turn+1)%n;else SFX.box();
+ draw();
+ if(boxes.every(o=>o>=0)){SFX.win();const best=Math.max(...score),w=NAME.filter((_,i)=>score[i]===best);say(w.length>1?`Tie between ${w.join(' and ')}!`:`${w[0]} wins!`,NAME.indexOf(w[0]));return}
+ say((got?'Box won, go again! ':'')+NAME[turn]+"'s turn.",turn);
+};
+</script>
+</body>
+</html>

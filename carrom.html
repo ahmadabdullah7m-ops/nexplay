@@ -13,6 +13,7 @@ button{border:1px solid #d4af37;background:#10123a;color:#f1dfae;padding:9px 18p
 canvas{display:block;margin:6px auto;width:min(96vw,64vh,560px);touch-action:none;border-radius:14px;box-shadow:0 0 30px #00d8ff44}
 input{width:min(80vw,420px);accent-color:#d4af37;margin:8px}
 #msg{min-height:44px;margin-top:4px}
+button{background:linear-gradient(180deg,#262a6b,#10123a);box-shadow:0 4px 0 #03040c,0 0 12px #00d8ff33;font-weight:600}button:active{transform:translateY(3px)}
 </style>
 </head>
 <body>
@@ -23,6 +24,34 @@ input{width:min(80vw,420px);accent-color:#d4af37;margin:8px}
 <canvas id="c" width="600" height="600" aria-label="Carrom board"></canvas>
 <label>Move striker<br><input id="pos" type="range" min="140" max="460" value="300"></label>
 <p id="msg" aria-live="polite">Choose 2 or 4 players.</p>
+<script>
+const SFX=(()=>{
+ let ac,out,on=true,last=0;
+ try{on=localStorage.getItem('nexplay-sound')!=='off'}catch(e){}
+ function ctx(){if(!ac){ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();return ac}
+ function env(node,vol,t,d){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(out)}
+ function tone(f,d,type='sine',vol=.2,at=0,to=0){if(!on)return;ctx();const t=ac.currentTime+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(o,vol,t,d);o.start(t);o.stop(t+d+.02)}
+ function noise(d,vol,freq,at=0){if(!on)return;ctx();const t=ac.currentTime+at,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.value=freq;s.connect(f);env(f,vol,t,d);s.start(t)}
+ addEventListener('pointerdown',()=>{if(on)ctx()});
+ addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'),label=()=>b.textContent=on?'🔊 Sound on':'🔇 Sound off';label();b.onclick=()=>{on=!on;label();try{localStorage.setItem('nexplay-sound',on?'on':'off')}catch(e){}};document.body.append(b)});
+ const run=(notes,type,gap,vol)=>notes.forEach((f,i)=>tone(f,.28,type,vol,i*gap));
+ return{
+  dice(){for(let i=0;i<9;i++){const at=i*i*.011;noise(.04,.5,1800+Math.random()*1500,at);tone(180+Math.random()*90,.05,'triangle',.15,at)}},
+  hop(){tone(420,.09,'triangle',.25,0,700);noise(.03,.2,2500)},
+  capture(){tone(600,.4,'sawtooth',.18,0,80);noise(.25,.5,500)},
+  home(){run([660,880,1320],'sine',.09,.2)},
+  ladder(){run([392,494,587,784,988],'triangle',.08,.22)},
+  snake(){noise(.6,.35,5000);tone(520,.65,'sawtooth',.12,0,90)},
+  line(){tone(900,.07,'square',.08,0,500);noise(.03,.25,3000)},
+  box(){run([784,1175,1568],'sine',.07,.22)},
+  clack(v){const n=performance.now();if(n-last<25)return;last=n;const k=Math.min(1,v/12);noise(.035,.15+k*.6,2600);tone(1200+Math.random()*300,.05,'triangle',.05+k*.2)},
+  wall(){tone(150,.09,'sine',.3,0,70);noise(.04,.2,700)},
+  pocket(){tone(320,.22,'sine',.35,0,70);noise(.12,.35,400,.03)},
+  foul(){tone(200,.25,'square',.12);tone(140,.4,'square',.12,.2)},
+  win(){run([523,659,784,1047],'triangle',.13,.25);[523,659,784,1047].forEach(f=>tone(f,.9,'sine',.12,.56))}
+ };
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id),x=$('c').getContext('2d');
 const HOLES=[[42,42],[558,42],[42,558],[558,558]],NAME=['White','Black'];
@@ -57,15 +86,16 @@ function step(){
  const all=[...coins,S].filter(c=>c.in);
  for(const c of all){
   c.x+=c.vx/4;c.y+=c.vy/4;
-  if(c.x<30+c.r||c.x>570-c.r){c.vx*=-.8;c.x=Math.max(30+c.r,Math.min(570-c.r,c.x))}
-  if(c.y<30+c.r||c.y>570-c.r){c.vy*=-.8;c.y=Math.max(30+c.r,Math.min(570-c.r,c.y))}
-  if(HOLES.some(h=>Math.hypot(c.x-h[0],c.y-h[1])<28)){c.in=false;c.vx=c.vy=0;potted.push(c)}
+  if(c.x<30+c.r||c.x>570-c.r){if(Math.abs(c.vx)>1)SFX.wall();c.vx*=-.8;c.x=Math.max(30+c.r,Math.min(570-c.r,c.x))}
+  if(c.y<30+c.r||c.y>570-c.r){if(Math.abs(c.vy)>1)SFX.wall();c.vy*=-.8;c.y=Math.max(30+c.r,Math.min(570-c.r,c.y))}
+  if(HOLES.some(h=>Math.hypot(c.x-h[0],c.y-h[1])<28)){c.in=false;c.vx=c.vy=0;potted.push(c);SFX.pocket()}
  }
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
   const a=all[i],b=all[j];if(!a.in||!b.in)continue;
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o<=0)continue;
   const nx=dx/d,ny=dy/d,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
   a.x-=nx*o/2;a.y-=ny*o/2;b.x+=nx*o/2;b.y+=ny*o/2;
+  if(v>.5)SFX.clack(v);
   if(v>0){const p=1.95*v/(a.m+b.m);a.vx-=p*b.m*nx;a.vy-=p*b.m*ny;b.vx+=p*a.m*nx;b.vy+=p*a.m*ny}
  }
  for(const c of all){const s=Math.hypot(c.vx,c.vy),k=s>.02?Math.max(0,s-.022)/s:0;c.vx*=k;c.vy*=k}
@@ -74,7 +104,7 @@ function end(){
  moving=false;
  const me=team(),queen=coins[0],foul=potted.includes(S),own=potted.some(c=>c.k===me);
  let note='',again=own&&!foul;
- if(foul){const c=coins.find(c=>c.k===me&&!c.in);if(c)back(c);note='Foul! Striker pocketed. '}
+ if(foul){const c=coins.find(c=>c.k===me&&!c.in);if(c)back(c);note='Foul! Striker pocketed. ';SFX.foul()}
  if(potted.includes(queen)){
   if(own&&!foul)note='Queen covered! ';
   else if(!foul){pending=turn;again=true;note='Queen pocketed. Pocket your coin next to cover it. '}
@@ -85,7 +115,7 @@ function end(){
  }
  for(const k of [me,1-me])if(!over&&left(k)===0){
   if(queen.in||pending>=0){back(coins.find(c=>c.k===k&&!c.in));note='Cover the queen before your last coin. '}
-  else{over=true;$('msg').textContent=`${NAME[k]} wins! Choose players for a new game.`;$('score').textContent=`${NAME[k]} cleared the board`;return}
+  else{over=true;SFX.win();$('msg').textContent=`${NAME[k]} wins! Choose players for a new game.`;$('score').textContent=`${NAME[k]} cleared the board`;return}
  }
  if(!again)turn=(turn+1)%N;
  ready();info(note);
@@ -93,7 +123,7 @@ function end(){
 function point(e){const r=$('c').getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]}
 $('c').onpointerdown=e=>{if(!over&&!moving){$('c').setPointerCapture(e.pointerId);aim={from:point(e),dx:0,dy:0}}};
 $('c').onpointermove=e=>{if(aim){const p=point(e);let dx=aim.from[0]-p[0],dy=aim.from[1]-p[1];const d=Math.hypot(dx,dy),k=d>180?180/d:1;aim.dx=dx*k;aim.dy=dy*k}};
-$('c').onpointerup=()=>{if(aim&&Math.hypot(aim.dx,aim.dy)>12){S.vx=aim.dx/9;S.vy=aim.dy/9;moving=true;potted=[]}aim=null};
+$('c').onpointerup=()=>{if(aim&&Math.hypot(aim.dx,aim.dy)>12){S.vx=aim.dx/9;S.vy=aim.dy/9;moving=true;potted=[];SFX.clack(12);SFX.wall()}aim=null};
 $('c').onpointercancel=()=>aim=null;
 $('pos').oninput=()=>{if(!over&&!moving)place()};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));

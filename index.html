@@ -98,6 +98,8 @@ article.card h3{font-size:.85rem;padding:0 10px}article.card p{font-size:.72rem;
 article.card .row{padding:0 10px 10px;gap:6px;flex-direction:column}article.card .row>*{width:100%;text-align:center;padding:7px 4px;font-size:.75rem}
 #list>p,#trending>p,#favs>p,#recent>p{grid-column:1/-1}
 }
+#mgrid[hidden]{display:none}#loc{scroll-margin-top:90px}
+@media(max-width:760px){#mgrid{grid-template-columns:1fr 1fr;gap:10px}}
 </style>
 </head>
 <body>
@@ -269,14 +271,18 @@ XF6C+C48Bl9S1thfCnoM/sFc2vV85GwO6rmhrWO+Y1Dw3thUE5554PpAMV2dRnjz8t9TscHbb1aI59m2
 <h2>Multiplayer</h2>
 <div class="row" style="justify-content:flex-start;margin-bottom:20px"><button id="local" class="gold">Local</button><button id="online">Online</button><button id="invite">Invite friends</button></div>
 <div id="onl" class="card" hidden>No online games yet. Online rooms need a game server, which GitHub Pages does not provide.</div>
+<div id="mgrid" class="grid" style="margin-bottom:24px">
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#5a4a32"/><g transform="translate(78 75) rotate(-20)"><path d="M-48-34H48V-18H-48ZM-48 18H48V34H-48Z" fill="#17150f"/><rect x="-40" y="-22" width="80" height="44" rx="10" fill="#4f8a3c"/><rect x="5" y="-6" width="70" height="12" fill="#2b2b24"/><circle r="19" fill="#7fbf5a"/></g><path d="M158 24L167 38 184 32 176 47 192 56 174 59 176 76 163 64 150 74 154 56 139 50 155 44Z" fill="#ff9d2e"/></svg></div><h3>Tank Battle</h3><p>2–4 players. Drive, fire and outlast your rivals.</p><div class="row"><a class="btn gold" href="tank-battle.html">Play now</a></div></article>
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#10123a"/><g transform="translate(40 5)"><rect x="0" y="0" width="50" height="50" fill="#ff4d5e"/><circle cx="25" cy="25" r="13" fill="#fff" /><circle cx="25" cy="25" r="7" fill="#ff4d5e" /><rect x="70" y="0" width="50" height="50" fill="#2fd479"/><circle cx="95" cy="25" r="13" fill="#fff" /><circle cx="95" cy="25" r="7" fill="#2fd479" /><rect x="70" y="70" width="50" height="50" fill="#ffc93c"/><circle cx="95" cy="95" r="13" fill="#fff" /><circle cx="95" cy="95" r="7" fill="#ffc93c" /><rect x="0" y="70" width="50" height="50" fill="#3d9bff"/><circle cx="25" cy="95" r="13" fill="#fff" /><circle cx="25" cy="95" r="7" fill="#3d9bff" /><path d="M50 0H70V50H120V70H70V120H50V70H0V50H50Z" fill="#f4ecd8"/><path d="M45 45H75V75H45Z" fill="#d4af37"/></g></svg></div><h3>Ludo</h3><p>2–4 players. Race your four tokens home.</p><div class="row"><a class="btn gold" href="ludo.html">Play now</a></div></article>
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#4a2410"/><rect x="14" y="12" width="172" height="106" fill="#e9c58c"/><circle cx="26" cy="24" r="12" fill="#111" /><circle cx="174" cy="24" r="12" fill="#111" /><circle cx="26" cy="106" r="12" fill="#111" /><circle cx="174" cy="106" r="12" fill="#111" /><circle cx="100" cy="62" r="30" fill="none" stroke="#a3261f" stroke-width="3"/><circle cx="100" cy="62" r="9" fill="#d61f3a" /><circle cx="80" cy="55" r="9" fill="#fff" /><circle cx="120" cy="55" r="9" fill="#1c1a1f" /><circle cx="90" cy="80" r="9" fill="#1c1a1f" /><circle cx="112" cy="80" r="9" fill="#fff" /><circle cx="100" cy="42" r="9" fill="#fff" /><circle cx="70" cy="104" r="12" fill="#8b46ff" stroke="#00d8ff" stroke-width="3"/></svg></div><h3>Carrom</h3><p>2 or 4 players. Pocket your coins and the queen.</p><div class="row"><a class="btn gold" href="carrom.html">Play now</a></div></article>
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#232766"/><g stroke="#d9a441" stroke-width="5"><path d="M30 120L75 15M58 126L103 21M40 98L68 104M51 72L79 78M62 46L90 52"/></g><path d="M150 25C90 45 195 75 130 115" fill="none" stroke="#2fd479" stroke-width="13" stroke-linecap="round"/><circle cx="150" cy="25" r="11" fill="#2fd479" /><circle cx="147" cy="22" r="2.5" fill="#000" /><circle cx="155" cy="23" r="2.5" fill="#000" /></svg></div><h3>Snake and Ladder</h3><p>2–4 players. Climb the ladders, dodge the snakes.</p><div class="row"><a class="btn gold" href="snake-ladder.html">Play now</a></div></article>
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#10123a"/><path d="M55 20H95V60H55Z" fill="#ff4d5e" opacity=".5"/><path d="M105 70H145V110H105Z" fill="#3d9bff" opacity=".5"/><g stroke="#00d8ff" stroke-width="5" fill="none"><path d="M55 20H145M55 20V60H95V20M105 70H145V110H105ZM55 110H105"/></g><circle cx="55" cy="20" r="5" fill="#d4af37" /><circle cx="55" cy="65" r="5" fill="#d4af37" /><circle cx="55" cy="110" r="5" fill="#d4af37" /><circle cx="100" cy="20" r="5" fill="#d4af37" /><circle cx="100" cy="65" r="5" fill="#d4af37" /><circle cx="100" cy="110" r="5" fill="#d4af37" /><circle cx="145" cy="20" r="5" fill="#d4af37" /><circle cx="145" cy="65" r="5" fill="#d4af37" /><circle cx="145" cy="110" r="5" fill="#d4af37" /></svg></div><h3>Dots and Boxes</h3><p>2–4 players. Close the most boxes to win.</p><div class="row"><a class="btn gold" href="dots-boxes.html">Play now</a></div></article>
+<article class="card"><div class="art"><svg class="art-svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="130" fill="#2a1560"/><circle cx="100" cy="65" r="45" fill="#d4af37" /><circle cx="100" cy="65" r="34" fill="none" stroke="#fff0b8" stroke-width="4"/><path d="M108 30L78 72H98L90 102 124 56H103Z" fill="#fff6cf"/></svg></div><h3>Gold Rush</h3><p>2–4 players. First to 30 taps wins.</p><div class="row"><button class="gold" id="rush">Play now</button></div></article>
+</div>
 <div id="loc" class="card">
 <h3>Gold Rush</h3><p>First to 30 taps wins. Tap your zone, or use keys A, L, Z and M.</p>
 <div class="row"><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button></div>
 <p id="msg" aria-live="polite">Choose the player count to start.</p><div id="arena"></div>
-<hr style="margin:24px 0;border-color:#d4af3744">
-<h3>Ludo</h3><p>Classic board game for 2, 3 or 4 players on one screen.</p><a class="btn gold" href="ludo.html">Play Ludo</a>
-<hr style="margin:24px 0;border-color:#d4af3744">
-<h3>Carrom</h3><p>Pocket your coins and the queen. 2 or 4 players on one screen.</p><a class="btn gold" href="carrom.html">Play Carrom</a>
 </div>
 </section></div>
 <div class="page" id="leaderboard"><section><h2>Leaderboard</h2><p>Gold Rush wins on this device.</p><div class="card" id="board"></div></section></div>
@@ -367,12 +373,13 @@ $('music').onclick=()=>{
 $('set').onclick=()=>$('panel').style.display=$('panel').style.display==='flex'?'none':'flex';
 $('menu').onclick=()=>$('nav').classList.toggle('open');
 $('q').oninput=()=>{if(location.hash!=='#games')location.hash='games';draw()};
-for(const id of ['local','online'])$(id).onclick=()=>{const l=id==='local';$('loc').hidden=!l;$('onl').hidden=l;$('local').className=l?'gold':'';$('online').className=l?'':'gold'};
+for(const id of ['local','online'])$(id).onclick=()=>{const l=id==='local';$('loc').hidden=!l;$('mgrid').hidden=!l;$('onl').hidden=l;$('local').className=l?'gold':'';$('online').className=l?'':'gold'};
 $('invite').onclick=async()=>{
  const url=location.href;
  try{if(navigator.share)await navigator.share({title:'NEXPLAY',url});else{await navigator.clipboard.writeText(url);$('invite').textContent='Link copied'}}
  catch(e){if(e.name!=='AbortError')$('invite').textContent='Copy the address bar link'}
 };
+$('rush').onclick=()=>$('loc').scrollIntoView({behavior:'smooth'});
 $('name').value=S.name;
 $('save').onclick=()=>{S.name=$('name').value.trim()||'Player';save();draw();$('save').textContent='Saved'};
 const c=$('fx'),x=c.getContext('2d'),P=Array.from({length:45},()=>[Math.random(),Math.random(),Math.random()*2+.5]);

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXPLAY Snake and Ladder</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at top,#2a1560,#070916 65%);min-height:100vh;color:#eef0ff;font:15px system-ui,sans-serif;text-align:center;padding:12px}
+h1{color:#d4af37;letter-spacing:.08em;font-size:1.3rem}
+a{color:#00d8ff}
+button{border:1px solid #d4af37;background:#10123a;color:#f1dfae;padding:9px 16px;border-radius:6px;font:inherit;margin:8px 3px;cursor:pointer}
+button:disabled{opacity:.45}
+svg{display:block;margin:8px auto;width:min(96vw,62vh,540px);border-radius:12px;box-shadow:0 0 30px #00d8ff44;touch-action:manipulation}
+#msg{min-height:44px;font-weight:600}
+#dice{font-size:1.4rem;min-width:130px}circle.p{transition:cx .2s,cy .2s}
+button{background:linear-gradient(180deg,#262a6b,#10123a);box-shadow:0 4px 0 #03040c,0 0 12px #00d8ff33;font-weight:600}button:active{transform:translateY(3px)}
+</style>
+</head>
+<body>
+<h1>NEXPLAY SNAKE AND LADDER</h1>
+<a href="index.html#multiplayer">Back to NEXPLAY</a>
+<div><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button></div>
+<svg id="b" viewBox="0 0 100 100" role="img" aria-label="Snake and ladder board"></svg>
+<button id="dice" disabled>🎲 Roll</button>
+<p id="msg" aria-live="polite">Choose the number of players.</p>
+<script>
+const SFX=(()=>{
+ let ac,out,on=true,last=0;
+ try{on=localStorage.getItem('nexplay-sound')!=='off'}catch(e){}
+ function ctx(){if(!ac){ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();return ac}
+ function env(node,vol,t,d){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(out)}
+ function tone(f,d,type='sine',vol=.2,at=0,to=0){if(!on)return;ctx();const t=ac.currentTime+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(o,vol,t,d);o.start(t);o.stop(t+d+.02)}
+ function noise(d,vol,freq,at=0){if(!on)return;ctx();const t=ac.currentTime+at,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.value=freq;s.connect(f);env(f,vol,t,d);s.start(t)}
+ addEventListener('pointerdown',()=>{if(on)ctx()});
+ addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'),label=()=>b.textContent=on?'🔊 Sound on':'🔇 Sound off';label();b.onclick=()=>{on=!on;label();try{localStorage.setItem('nexplay-sound',on?'on':'off')}catch(e){}};document.body.append(b)});
+ const run=(notes,type,gap,vol)=>notes.forEach((f,i)=>tone(f,.28,type,vol,i*gap));
+ return{
+  dice(){for(let i=0;i<9;i++){const at=i*i*.011;noise(.04,.5,1800+Math.random()*1500,at);tone(180+Math.random()*90,.05,'triangle',.15,at)}},
+  hop(){tone(420,.09,'triangle',.25,0,700);noise(.03,.2,2500)},
+  capture(){tone(600,.4,'sawtooth',.18,0,80);noise(.25,.5,500)},
+  home(){run([660,880,1320],'sine',.09,.2)},
+  ladder(){run([392,494,587,784,988],'triangle',.08,.22)},
+  snake(){noise(.6,.35,5000);tone(520,.65,'sawtooth',.12,0,90)},
+  line(){tone(900,.07,'square',.08,0,500);noise(.03,.25,3000)},
+  box(){run([784,1175,1568],'sine',.07,.22)},
+  clack(v){const n=performance.now();if(n-last<25)return;last=n;const k=Math.min(1,v/12);noise(.035,.15+k*.6,2600);tone(1200+Math.random()*300,.05,'triangle',.05+k*.2)},
+  wall(){tone(150,.09,'sine',.3,0,70);noise(.04,.2,700)},
+  pocket(){tone(320,.22,'sine',.35,0,70);noise(.12,.35,400,.03)},
+  foul(){tone(200,.25,'square',.12);tone(140,.4,'square',.12,.2)},
+  win(){run([523,659,784,1047],'triangle',.13,.25);[523,659,784,1047].forEach(f=>tone(f,.9,'sine',.12,.56))}
+ };
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const NAME=['Red','Green','Yellow','Blue'],COL=['#ff4d5e','#2fd479','#ffc93c','#3d9bff'];
+const say=(t,c)=>{$('msg').textContent=t;$('msg').style.color=COL[c]||'#eef0ff'};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+const LADDER={4:14,9:31,21:42,28:84,51:67,72:91},SNAKE={17:7,54:34,62:19,87:24,93:73,98:79};
+let n=0,turn=0,pos=[],game=0,over=true;
+const xy=s=>{const i=Math.max(s,1)-1,r=Math.floor(i/10),c=r%2?9-i%10:i%10;return [c*10+5,95-r*10]};
+function draw(){
+ let h='';
+ for(let s=1;s<=100;s++){const[x,y]=xy(s);h+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${s===100?'#d4af37':s%2?'#171a4a':'#232766'}"/><text x="${x-4.3}" y="${y-2}" font-size="2.4" fill="#aab">${s}</text>`}
+ for(const[a,b]of Object.entries(LADDER)){const[x,y]=xy(+a),[u,v]=xy(b);for(const d of[-1.5,1.5])h+=`<line x1="${x+d}" y1="${y}" x2="${u+d}" y2="${v}" stroke="#d9a441" stroke-width=".8"/>`;for(let k=1;k<8;k++){const px=x+(u-x)*k/8,py=y+(v-y)*k/8;h+=`<line x1="${px-1.5}" y1="${py}" x2="${px+1.5}" y2="${py}" stroke="#d9a441" stroke-width=".6"/>`}}
+ for(const[a,b]of Object.entries(SNAKE)){const[x,y]=xy(+a),[u,v]=xy(b);h+=`<path d="M${x} ${y}C${x+14} ${(y+v)/2} ${u-14} ${(y+v)/2} ${u} ${v}" fill="none" stroke="#2fbf71" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="2.2" fill="#2fbf71"/><circle cx="${x}" cy="${y-.5}" r=".6" fill="#f33"/>`}
+ for(let i=0;i<n;i++)h+=`<circle class="p" id="p${i}" r="2.4" fill="${COL[i]}" stroke="#fff" stroke-width=".6"/>`;
+ $('b').innerHTML=h;pos.forEach((_,i)=>move(i));
+}
+function move(i){const[x,y]=xy(pos[i]),el=$('p'+i);el.setAttribute('cx',x+(i%2?1.8:-1.8)*(pos[i]?1:1));el.setAttribute('cy',y+(i>1?2:-.5))}
+function start(k){n=k;turn=0;over=false;game++;pos=Array(k).fill(0);draw();$('dice').disabled=false;$('dice').textContent='🎲 Roll';say("Red's turn.",0)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('dice').onclick=async()=>{
+ const g=game,p=turn;$('dice').disabled=true;let d;SFX.dice();
+ for(let i=0;i<9;i++){d=1+Math.floor(Math.random()*6);$('dice').textContent='🎲 '+d;await wait(70);if(g!==game)return}
+ let note=`${NAME[p]} rolled ${d}. `;
+ if(pos[p]+d<=100){
+  for(let i=0;i<d;i++){pos[p]++;move(p);SFX.hop();await wait(230);if(g!==game)return}
+  const to=LADDER[pos[p]]||SNAKE[pos[p]];
+  if(to){note+=to>pos[p]?'Ladder up! ':'Snake bite! ';await wait(200);if(g!==game)return;to>pos[p]?SFX.ladder():SFX.snake();pos[p]=to;move(p)}
+ }else note+='Exact number needed. ';
+ if(pos[p]===100){over=true;SFX.win();say(`${NAME[p]} wins! Choose players for a new game.`,p);return}
+ if(d!==6)turn=(turn+1)%n;
+ $('dice').disabled=false;say(note+NAME[turn]+"'s turn.",turn);
+};
+</script>
+</body>
+</html>
